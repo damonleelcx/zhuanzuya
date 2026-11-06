@@ -1,0 +1,690 @@
+<!-- pages/admin/admin.wxml - 管理后台 -->
+<view class="admin-container">
+  <!-- 登录界面 -->
+  <view wx:if="{{!isAuthenticated}}" class="login-container">
+    <view class="login-header">
+      <text class="login-title">转租鸭管理后台</text>
+      <text class="login-subtitle">房源审核与标记系统</text>
+    </view>
+
+    <view class="login-form">
+      <view class="form-item">
+        <text class="form-label">管理员密码</text>
+        <input
+          class="form-input"
+          type="password"
+          placeholder="请输入管理员密码"
+          value="{{adminPassword}}"
+          bindinput="onFilterChange"
+          data-field="adminPassword"
+          confirm-type="go"
+          bindconfirm="adminLogin"
+        />
+      </view>
+
+      <view class="form-tip">
+        <text>提示：管理员密码可在云函数环境变量或 admins 集合中配置</text>
+      </view>
+
+      <button class="btn-login" bindtap="adminLogin">登录管理后台</button>
+    </view>
+  </view>
+
+  <!-- 管理界面 -->
+  <view wx:else class="management-container">
+    <!-- 顶部栏 -->
+    <view class="admin-header">
+      <view class="header-left">
+        <text class="header-title">房源管理</text>
+        <text class="header-subtitle">共 {{total}} 条</text>
+      </view>
+      <view class="header-right">
+        <button class="btn-create" size="mini" bindtap="navigateToPublish">+ 创建房源</button>
+        <button class="btn-logout" size="mini" bindtap="adminLogout">退出</button>
+      </view>
+    </view>
+
+    <!-- 仪表盘统计 -->
+    <view wx:if="{{stats}}" class="stats-dashboard">
+      <view class="stat-card" bindtap="filterByStatus" data-status="pending">
+        <text class="stat-card-value" style="color: #faad14;">{{stats.byStatus.pending}}</text>
+        <text class="stat-card-label">待审核</text>
+      </view>
+      <view class="stat-card" bindtap="filterByStatus" data-status="approved">
+        <text class="stat-card-value" style="color: #52c41a;">{{stats.byStatus.approved}}</text>
+        <text class="stat-card-label">已通过</text>
+      </view>
+      <view class="stat-card" bindtap="filterByStatus" data-status="rejected">
+        <text class="stat-card-value" style="color: #ff4d4f;">{{stats.byStatus.rejected}}</text>
+        <text class="stat-card-label">已拒绝</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card-value" style="color: #1890ff;">{{stats.byMark.official}}</text>
+        <text class="stat-card-label">官方房源</text>
+      </view>
+    </view>
+
+    <!-- 搜索栏 -->
+    <view class="search-bar">
+      <view class="search-input-wrap">
+        <text class="search-icon">🔍</text>
+        <input
+          class="search-input"
+          placeholder="搜索房源标题..."
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          confirm-type="search"
+          bindconfirm="onSearchConfirm"
+        />
+        <text wx:if="{{searchKeyword}}" class="search-clear" bindtap="clearSearch">✕</text>
+      </view>
+    </view>
+
+    <!-- 筛选栏 -->
+    <view class="filter-bar">
+      <picker
+        class="filter-item"
+        value="{{statusIndex}}"
+        range="{{statusLabels}}"
+        data-field="status"
+        bindchange="onFilterChange"
+      >
+        <view class="filter-content">
+          <text>{{statusRange[statusIndex].label}}</text>
+          <text class="filter-arrow">▾</text>
+        </view>
+      </picker>
+
+      <picker
+        class="filter-item"
+        value="{{isOfficialIndex}}"
+        range="{{officialLabels}}"
+        data-field="isOfficial"
+        bindchange="onFilterChange"
+      >
+        <view class="filter-content">
+          <text>{{officialRange[isOfficialIndex].label}}</text>
+          <text class="filter-arrow">▾</text>
+        </view>
+      </picker>
+
+      <input
+        class="filter-input"
+        placeholder="城市"
+        value="{{filters.city}}"
+        bindinput="onFilterChange"
+        data-field="city"
+      />
+
+      <view class="filter-actions">
+        <button class="btn-filter" size="mini" bindtap="applyFilters">筛选</button>
+        <button class="btn-reset" size="mini" bindtap="resetFilters">重置</button>
+      </view>
+    </view>
+
+    <!-- 批量操作 -->
+    <view class="batch-actions">
+      <button class="btn-batch btn-batch-green" size="mini" bindtap="batchMarkOfficial">
+        批量标记官方
+      </button>
+      <button class="btn-batch btn-batch-red" size="mini" bindtap="batchDeleteHouses">
+        批量下架
+      </button>
+      <button class="btn-batch btn-batch-orange" size="mini" bindtap="showNoImageHousesModal">
+        无图片房源
+      </button>
+      <button class="btn-batch btn-batch-dark" size="mini" bindtap="showDeleteByKeywordModal">
+        关键词删除
+      </button>
+      <button class="btn-batch btn-batch-black" size="mini" bindtap="confirmDeleteAllHouses">
+        ⚠️ 清空全部
+      </button>
+    </view>
+
+    <!-- 房源列表 -->
+    <scroll-view
+      class="house-list"
+      scroll-y
+      enable-back-to-top
+      bindscrolltolower="onReachBottom"
+    >
+      <view wx:for="{{houseList}}" wx:key="_id" class="house-item" hover-class="house-item-hover">
+        <!-- 房源头部 -->
+        <view class="house-header">
+          <view class="house-title-row">
+            <text class="house-title">{{item.title}}</text>
+            <view class="house-id" bindtap="copyHouseId" data-id="{{item._id}}">
+              <text class="house-id-text">{{item._id.slice(-6)}}</text>
+              <text class="copy-icon">📋</text>
+            </view>
+          </view>
+
+          <view class="house-meta">
+            <text class="house-meta-item">{{item.city || '未知'}} · {{item.district || ''}}</text>
+            <text class="house-meta-item">{{item.roomType}} · {{item.area}}㎡</text>
+            <text class="house-meta-item">¥{{item.monthlyRent}}/月</text>
+          </view>
+        </view>
+
+        <!-- 状态标签 -->
+        <view class="status-tags">
+          <view class="status-tag" style="background-color: {{item._statusColor}};">
+            <text>{{item._statusText}}</text>
+          </view>
+          <view wx:if="{{item.isOfficial}}" class="status-tag tag-official">
+            <text>官方</text>
+          </view>
+          <view wx:if="{{item.isFeatured}}" class="status-tag tag-featured">
+            <text>精选</text>
+          </view>
+          <view wx:if="{{item.isTop}}" class="status-tag tag-top">
+            <text>置顶</text>
+          </view>
+          <view wx:if="{{item.contractImages && item.contractImages.length > 0}}" class="status-tag tag-contract-verified">
+            <text>合同验证</text>
+          </view>
+          <view wx:if="{{item.verifyVideo || item.gestureVideo}}" class="status-tag tag-video-verified">
+            <text>视频验证</text>
+          </view>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="action-buttons">
+          <button
+            class="btn-action {{item.isOfficial ? 'btn-active' : ''}}"
+            size="mini"
+            data-type="{{item.isOfficial ? 'unofficial' : 'official'}}"
+            data-house="{{item}}"
+            bindtap="openOperationModal"
+          >{{item.isOfficial ? '取消官方' : '官方'}}</button>
+
+          <button
+            class="btn-action {{item.isFeatured ? 'btn-active' : ''}}"
+            size="mini"
+            data-type="{{item.isFeatured ? 'unfeatured' : 'featured'}}"
+            data-house="{{item}}"
+            bindtap="openOperationModal"
+          >{{item.isFeatured ? '取消精选' : '精选'}}</button>
+
+          <button
+            class="btn-action {{item.isTop ? 'btn-active' : ''}}"
+            size="mini"
+            data-type="{{item.isTop ? 'untop' : 'top'}}"
+            data-house="{{item}}"
+            bindtap="openOperationModal"
+          >{{item.isTop ? '取消置顶' : '置顶'}}</button>
+
+          <button
+            class="btn-action btn-green"
+            size="mini"
+            data-type="approve"
+            data-house="{{item}}"
+            bindtap="openOperationModal"
+          >通过</button>
+
+          <button
+            class="btn-action btn-red"
+            size="mini"
+            data-type="reject"
+            data-house="{{item}}"
+            bindtap="openOperationModal"
+          >拒绝</button>
+
+          <button
+            class="btn-action btn-gray"
+            size="mini"
+            data-house="{{item}}"
+            bindtap="openDetailModal"
+          >详情</button>
+
+          <button
+            class="btn-action {{item.status === 'deleted' ? 'btn-green' : 'btn-red'}}"
+            size="mini"
+            data-type="{{item.status === 'deleted' ? 'restore' : 'delete'}}"
+            data-house="{{item}}"
+            bindtap="openOperationModal"
+          >{{item.status === 'deleted' ? '恢复' : '下架'}}</button>
+        </view>
+
+        <!-- 时间信息 -->
+        <view class="time-info">
+          <text class="time-item">发布：{{item._formattedCreatedAt || '未知'}}</text>
+          <text wx:if="{{item._formattedApprovedAt}}" class="time-item">审核：{{item._formattedApprovedAt}}</text>
+        </view>
+      </view>
+
+      <!-- 加载更多 -->
+      <view wx:if="{{isLoading}}" class="load-more">
+        <text>加载中...</text>
+      </view>
+      <view wx:elif="{{!hasMore && houseList.length > 0}}" class="load-more">
+        <text>— 已加载全部 —</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view wx:if="{{!isLoading && houseList.length === 0}}" class="empty-state">
+        <text class="empty-icon-text">📦</text>
+        <text class="empty-text">暂无房源数据</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 操作弹窗 -->
+  <view wx:if="{{showOperationModal}}" class="modal-overlay" bindtap="closeOperationModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">房源操作</text>
+        <view class="modal-close" hover-class="modal-close-hover" bindtap="closeOperationModal">✕</view>
+      </view>
+
+      <view class="modal-body">
+        <view wx:if="{{operationType === 'reject'}}" class="reject-reason">
+          <text class="reason-label">拒绝原因</text>
+          <textarea
+            class="reason-input"
+            placeholder="请输入拒绝原因..."
+            value="{{rejectReason}}"
+            bindinput="onFilterChange"
+            data-field="rejectReason"
+            maxlength="200"
+          />
+          <text class="reason-count">{{rejectReason.length}}/200</text>
+        </view>
+        <view wx:else class="operation-confirm">
+          <text class="confirm-text">
+            确认要将「{{selectedHouse.title}}」{{operationType === 'official' ? '标记为官方房源' :
+              operationType === 'unofficial' ? '取消官方标记' :
+              operationType === 'featured' ? '标记为精选房源' :
+              operationType === 'unfeatured' ? '取消精选标记' :
+              operationType === 'top' ? '置顶' :
+              operationType === 'untop' ? '取消置顶' :
+              operationType === 'approve' ? '审核通过' :
+              operationType === 'delete' ? '下架' :
+              operationType === 'restore' ? '恢复' : '操作'}}吗？
+          </text>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="btn-cancel" bindtap="closeOperationModal">取消</button>
+        <button class="btn-confirm" bindtap="executeOperation">确认</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无图片房源管理弹窗 -->
+  <view wx:if="{{showNoImageModal}}" class="modal-overlay" bindtap="closeNoImageHousesModal">
+    <view class="modal-content no-image-modal" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">无图片房源管理</text>
+        <view class="modal-close" hover-class="modal-close-hover" bindtap="closeNoImageHousesModal">✕</view>
+      </view>
+
+      <view class="modal-body">
+        <view class="stats-card">
+          <view class="stat-item">
+            <text class="stat-label">无图片房源数量</text>
+            <text class="stat-value">{{noImageHousesCount}}</text>
+          </view>
+          <view class="stat-tip">
+            <text>这些房源缺少图片，可能影响用户体验</text>
+          </view>
+        </view>
+
+        <view wx:if="{{noImageHousesLoading}}" class="loading-wrap">
+          <view class="skeleton-full" style="height: 60rpx; margin-bottom: 20rpx;"></view>
+          <view class="skeleton-full" style="height: 100rpx; margin-bottom: 20rpx;"></view>
+          <view class="skeleton-full" style="height: 100rpx;"></view>
+        </view>
+
+        <scroll-view wx:elif="{{noImageHouses.length > 0}}" scroll-y class="no-image-list" style="max-height: 400rpx;">
+          <view wx:for="{{noImageHouses}}" wx:key="_id" class="no-image-item {{index === noImageHouses.length - 1 ? 'last' : ''}}">
+            <view class="house-info">
+              <text class="house-title">{{item.title || '未命名房源'}}</text>
+              <text class="house-meta">{{item.city || '未知'}} · {{item.district || ''}} · ¥{{item.monthlyRent || 0}}</text>
+              <text class="house-id">{{item._id}}</text>
+            </view>
+            <view class="house-actions">
+              <button class="btn-copy" size="mini" bindtap="copyHouseInfo" data-index="{{index}}">复制</button>
+            </view>
+          </view>
+        </scroll-view>
+
+        <view wx:else class="empty-wrap">
+          <text class="empty-icon-text">✅</text>
+          <text class="empty-text">所有房源都有图片</text>
+        </view>
+
+        <view wx:if="{{noImageHousesCount > 0}}" class="danger-warning">
+          <text class="warning-text">⚠️ 删除操作不可恢复，请谨慎操作！</text>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="btn-cancel" bindtap="closeNoImageHousesModal">取消</button>
+        <button
+          class="btn-danger"
+          bindtap="confirmDeleteNoImageHouses"
+          disabled="{{noImageHousesCount === 0 || noImageHousesLoading}}"
+        >删除所有无图片房源</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 按关键词删除弹窗 -->
+  <view wx:if="{{showDeleteByKeywordModal}}" class="modal-overlay" bindtap="closeDeleteByKeywordModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">按关键词删除</text>
+        <view class="modal-close" hover-class="modal-close-hover" bindtap="closeDeleteByKeywordModal">✕</view>
+      </view>
+
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">搜索关键词</text>
+          <input class="form-input" placeholder="如：赤湾、南山" value="{{deleteKeyword}}" bindinput="onDeleteKeywordInput" />
+          <text class="form-tip">匹配标题、描述、区域等字段</text>
+        </view>
+
+        <view wx:if="{{deleteByKeywordResult}}" class="stats-card" style="margin-top: 20rpx;">
+          <view class="stat-item">
+            <text class="stat-label">结果</text>
+            <text class="stat-value" style="color: {{deleteByKeywordResult.deletedCount > 0 ? '#52c41a' : '#999'}}; font-size: 28rpx;">
+              {{deleteByKeywordResult.message}}
+            </text>
+          </view>
+        </view>
+
+        <view class="danger-warning" style="margin-top: 20rpx;">
+          <text class="warning-text">⚠️ 删除不可恢复，请谨慎操作！</text>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="btn-cancel" bindtap="closeDeleteByKeywordModal">取消</button>
+        <button
+          class="btn-danger"
+          bindtap="confirmDeleteByKeyword"
+          disabled="{{!deleteKeyword || deleteKeyword.trim() === ''}}"
+        >搜索并删除</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 房源审核详情弹窗 -->
+  <view wx:if="{{showDetailModal}}" class="modal-overlay" bindtap="closeDetailModal">
+    <view class="modal-content detail-modal" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">房源详情</text>
+        <view class="modal-close" hover-class="modal-close-hover" bindtap="closeDetailModal">✕</view>
+      </view>
+
+      <scroll-view scroll-y class="detail-body">
+        <!-- 基本信息 -->
+        <view class="detail-section">
+          <text class="detail-section-title">📋 基本信息</text>
+          <view class="detail-info-grid">
+            <view class="detail-info-item">
+              <text class="detail-info-label">标题</text>
+              <text class="detail-info-value">{{detailHouse.title || '—'}}</text>
+            </view>
+            <view class="detail-info-item" wx:if="{{detailHouse.description}}">
+              <text class="detail-info-label">描述</text>
+              <text class="detail-info-value">{{detailHouse.description}}</text>
+            </view>
+            <view class="detail-info-row">
+              <view class="detail-info-item half">
+                <text class="detail-info-label">城市</text>
+                <text class="detail-info-value">{{detailHouse.city || '—'}}</text>
+              </view>
+              <view class="detail-info-item half">
+                <text class="detail-info-label">区域</text>
+                <text class="detail-info-value">{{detailHouse.district || '—'}}</text>
+              </view>
+            </view>
+            <view class="detail-info-item" wx:if="{{detailHouse.address}}">
+              <text class="detail-info-label">地址</text>
+              <text class="detail-info-value">{{detailHouse.address}}</text>
+            </view>
+            <view class="detail-info-row">
+              <view class="detail-info-item half">
+                <text class="detail-info-label">户型</text>
+                <text class="detail-info-value">{{detailHouse.roomType || '—'}}</text>
+              </view>
+              <view class="detail-info-item half">
+                <text class="detail-info-label">类型</text>
+                <text class="detail-info-value">{{detailHouse.houseType || '—'}}</text>
+              </view>
+            </view>
+            <view class="detail-info-row">
+              <view class="detail-info-item half">
+                <text class="detail-info-label">面积</text>
+                <text class="detail-info-value">{{detailHouse.area ? detailHouse.area + '㎡' : '—'}}</text>
+              </view>
+              <view class="detail-info-item half">
+                <text class="detail-info-label">租金</text>
+                <text class="detail-info-value price-text">¥{{detailHouse.monthlyRent || '—'}}/月</text>
+              </view>
+            </view>
+            <view class="detail-info-row">
+              <view class="detail-info-item half">
+                <text class="detail-info-label">租期</text>
+                <text class="detail-info-value">{{detailHouse.rentType || '—'}}</text>
+              </view>
+              <view class="detail-info-item half">
+                <text class="detail-info-label">剩余天数</text>
+                <text class="detail-info-value">{{detailHouse.remainingDays || '—'}}天</text>
+              </view>
+            </view>
+            <view class="detail-info-row" wx:if="{{detailHouse.orientation || detailHouse.floor}}">
+              <view class="detail-info-item half" wx:if="{{detailHouse.orientation}}">
+                <text class="detail-info-label">朝向</text>
+                <text class="detail-info-value">{{detailHouse.orientation}}</text>
+              </view>
+              <view class="detail-info-item half" wx:if="{{detailHouse.floor}}">
+                <text class="detail-info-label">楼层</text>
+                <text class="detail-info-value">{{detailHouse.floor}}</text>
+              </view>
+            </view>
+            <view class="detail-info-row" wx:if="{{detailHouse.balcony || detailHouse.elevator || detailHouse.pet}}">
+              <view class="detail-info-item half" wx:if="{{detailHouse.balcony}}">
+                <text class="detail-info-label">阳台</text>
+                <text class="detail-info-value">{{detailHouse.balcony}}</text>
+              </view>
+              <view class="detail-info-item half" wx:if="{{detailHouse.elevator}}">
+                <text class="detail-info-label">电梯</text>
+                <text class="detail-info-value">{{detailHouse.elevator}}</text>
+              </view>
+            </view>
+            <view class="detail-info-item" wx:if="{{detailHouse.pet}}">
+              <text class="detail-info-label">宠物</text>
+              <text class="detail-info-value">{{detailHouse.pet}}</text>
+            </view>
+            <view class="detail-info-item" wx:if="{{detailHouse.facilities && detailHouse.facilities.length > 0}}">
+              <text class="detail-info-label">设施</text>
+              <view class="detail-facilities">
+                <text wx:for="{{detailHouse.facilities}}" wx:key="*this" class="facility-chip">{{item}}</text>
+              </view>
+            </view>
+            <view class="detail-info-item" wx:if="{{detailHouse.tags && detailHouse.tags.length > 0}}">
+              <text class="detail-info-label">标签</text>
+              <view class="detail-facilities">
+                <text wx:for="{{detailHouse.tags}}" wx:key="*this" class="facility-chip tag-chip">{{item}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 房源图片 -->
+        <view class="detail-section" wx:if="{{detailHouse.houseImages && detailHouse.houseImages.length > 0}}">
+          <text class="detail-section-title">🏠 房源图片（{{detailHouse.houseImages.length}}张）</text>
+          <view class="detail-image-grid">
+            <image
+              wx:for="{{detailHouse.houseImages}}"
+              wx:key="*this"
+              class="detail-image-item"
+              src="{{item}}"
+              mode="aspectFill"
+              data-url="{{item}}"
+              data-list="{{detailHouse.houseImages}}"
+              bindtap="previewDetailImage"
+            />
+          </view>
+        </view>
+
+        <!-- 验证视频 -->
+        <view class="detail-section" wx:if="{{detailHouse.gestureVideo}}">
+          <text class="detail-section-title">🎥 验证视频</text>
+          <view class="detail-verify-box">
+            <video
+              src="{{detailHouse.gestureVideo}}"
+              class="detail-verify-video"
+              show-play-btn
+              show-fullscreen-btn
+              controls
+            />
+            <view wx:if="{{detailHouse.verifyCode}}" class="detail-verify-code">
+              <text class="verify-code-label">验证码：</text>
+              <text class="verify-code-value">{{detailHouse.verifyCode}}</text>
+            </view>
+            <text class="detail-verify-hint">请核对视频中朗读的数字与验证码是否一致</text>
+          </view>
+        </view>
+
+        <!-- 合同/凭证图片 -->
+        <view class="detail-section" wx:if="{{detailHouse.contractImages && detailHouse.contractImages.length > 0}}">
+          <text class="detail-section-title">📄 合同/凭证（{{detailHouse.contractImages.length}}张）</text>
+          <view class="detail-image-grid">
+            <image
+              wx:for="{{detailHouse.contractImages}}"
+              wx:key="*this"
+              class="detail-image-item"
+              src="{{item}}"
+              mode="aspectFill"
+              data-url="{{item}}"
+              data-list="{{detailHouse.contractImages}}"
+              bindtap="previewDetailImage"
+            />
+          </view>
+        </view>
+
+        <!-- 联系方式 -->
+        <view class="detail-section">
+          <text class="detail-section-title">📞 联系方式</text>
+          <view class="detail-contact-box">
+            <view class="detail-contact-row" wx:if="{{detailHouse.contactName}}">
+              <text class="detail-contact-label">联系人</text>
+              <text class="detail-contact-value">{{detailHouse.contactName}}</text>
+            </view>
+            <view class="detail-contact-row" wx:if="{{detailHouse.contactPhone}}">
+              <text class="detail-contact-label">电话</text>
+              <text class="detail-contact-value">{{detailHouse.contactPhone}}</text>
+              <view class="detail-contact-actions">
+                <button size="mini" class="btn-copy" data-text="{{detailHouse.contactPhone}}" bindtap="copyText">复制</button>
+                <button size="mini" class="btn-call" data-phone="{{detailHouse.contactPhone}}" bindtap="callPhone">拨号</button>
+              </view>
+            </view>
+            <view class="detail-contact-row" wx:if="{{detailHouse.contactWechat}}">
+              <text class="detail-contact-label">微信</text>
+              <text class="detail-contact-value">{{detailHouse.contactWechat}}</text>
+              <view class="detail-contact-actions">
+                <button size="mini" class="btn-copy" data-text="{{detailHouse.contactWechat}}" bindtap="copyText">复制</button>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 状态与标记 -->
+        <view class="detail-section">
+          <text class="detail-section-title">🏷️ 状态与标记</text>
+          <view class="detail-status-box">
+            <view class="detail-status-row">
+              <text class="detail-status-label">状态</text>
+              <view class="status-tag" style="background-color: {{detailHouse._statusColor}};">
+                <text>{{detailHouse._statusText}}</text>
+              </view>
+            </view>
+            <view class="detail-status-row">
+              <text class="detail-status-label">标记</text>
+              <view class="detail-marks">
+                <view wx:if="{{detailHouse.isOfficial}}" class="status-tag tag-official"><text>官方</text></view>
+                <view wx:if="{{detailHouse.isFeatured}}" class="status-tag tag-featured"><text>精选</text></view>
+                <view wx:if="{{detailHouse.isTop}}" class="status-tag tag-top"><text>置顶</text></view>
+                <view wx:if="{{detailHouse.contractImages && detailHouse.contractImages.length > 0}}" class="status-tag tag-contract-verified"><text>合同验证</text></view>
+                <view wx:if="{{detailHouse.gestureVideo}}" class="status-tag tag-video-verified"><text>视频验证</text></view>
+                <text wx:if="{{!detailHouse.isOfficial && !detailHouse.isFeatured && !detailHouse.isTop && (!detailHouse.contractImages || detailHouse.contractImages.length === 0) && !detailHouse.gestureVideo}}" class="detail-no-mark">无标记</text>
+              </view>
+            </view>
+            <view class="detail-status-row" wx:if="{{detailHouse.rejectReason}}">
+              <text class="detail-status-label">拒绝原因</text>
+              <text class="detail-reject-reason">{{detailHouse.rejectReason}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 发布信息 -->
+        <view class="detail-section">
+          <text class="detail-section-title">📝 发布信息</text>
+          <view class="detail-info-grid">
+            <view class="detail-info-item">
+              <text class="detail-info-label">房源ID</text>
+              <view class="detail-id-row">
+                <text class="detail-info-value detail-id-text">{{detailHouse._id}}</text>
+                <button size="mini" class="btn-copy" data-text="{{detailHouse._id}}" bindtap="copyText">复制</button>
+              </view>
+            </view>
+            <view class="detail-info-row">
+              <view class="detail-info-item half">
+                <text class="detail-info-label">发布时间</text>
+                <text class="detail-info-value">{{detailHouse._formattedCreatedAt || '—'}}</text>
+              </view>
+              <view class="detail-info-item half" wx:if="{{detailHouse._formattedApprovedAt}}">
+                <text class="detail-info-label">审核时间</text>
+                <text class="detail-info-value">{{detailHouse._formattedApprovedAt}}</text>
+              </view>
+            </view>
+            <view class="detail-info-item" wx:if="{{detailHouse._openid}}">
+              <text class="detail-info-label">发布者OpenID</text>
+              <view class="detail-id-row">
+                <text class="detail-info-value detail-id-text">{{detailHouse._openid}}</text>
+                <button size="mini" class="btn-copy" data-text="{{detailHouse._openid}}" bindtap="copyText">复制</button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部操作 -->
+      <view class="detail-footer">
+        <button class="btn-cancel" bindtap="closeDetailModal">关闭</button>
+        <button
+          wx:if="{{detailHouse.status === 'pending'}}"
+          class="btn-confirm btn-green"
+          data-type="approve"
+          data-house="{{detailHouse}}"
+          bindtap="detailAction"
+        >通过</button>
+        <button
+          wx:if="{{detailHouse.status === 'pending' || detailHouse.status === 'approved'}}"
+          class="btn-confirm btn-red"
+          data-type="reject"
+          data-house="{{detailHouse}}"
+          bindtap="detailAction"
+        >拒绝</button>
+        <button
+          wx:if="{{detailHouse.status !== 'deleted'}}"
+          class="btn-confirm btn-gray"
+          data-type="{{detailHouse.status === 'deleted' ? 'restore' : 'delete'}}"
+          data-house="{{detailHouse}}"
+          bindtap="detailAction"
+        >{{detailHouse.status === 'deleted' ? '恢复' : '下架'}}</button>
+        <button
+          class="btn-confirm {{detailHouse.isOfficial ? 'btn-active' : ''}}"
+          data-type="{{detailHouse.isOfficial ? 'unofficial' : 'official'}}"
+          data-house="{{detailHouse}}"
+          bindtap="detailAction"
+        >{{detailHouse.isOfficial ? '取消官方' : '标官方'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

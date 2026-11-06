@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Body -->
+  <rect x="8" y="4" width="32" height="40" rx="4" fill="#E8E8E8" stroke="#B8B8B8" stroke-width="1"/>
+  <!-- Top panel -->
+  <rect x="9" y="5" width="30" height="8" rx="3" fill="#D8D8D8"/>
+  <!-- Display -->
+  <rect x="12" y="7.5" width="8" height="3" rx="1" fill="#5B9BD5"/>
+  <!-- Control knob -->
+  <circle cx="34" cy="9" r="2" fill="#888"/>
+  <!-- Detergent drawer -->
+  <rect x="12" y="14.5" width="10" height="1.5" rx="0.5" fill="#B0B0B0"/>
+  <!-- Door outer ring -->
+  <circle cx="24" cy="29" r="11" fill="#F0F0F0" stroke="#A8A8A8" stroke-width="1.5"/>
+  <!-- Door glass -->
+  <circle cx="24" cy="29" r="8" fill="#C8E6F5" opacity="0.7"/>
+  <!-- Drum -->
+  <circle cx="24" cy="29" r="8" fill="none" stroke="#7BB3D9" stroke-width="1"/>
+  <circle cx="24" cy="29" r="5" fill="none" stroke="#A0CCE0" stroke-width="0.8"/>
+</svg>

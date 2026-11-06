@@ -1,0 +1,50 @@
+<!-- pages/admin-agent/admin-agent.wxml -->
+<view class="page">
+  <view wx:if="{{denied}}" class="empty">需要管理员权限</view>
+  <view wx:elif="{{stats}}">
+    <view class="tiles">
+      <view class="tile"><text class="num">{{stats.completionRate}}%</text><text class="lab">完成率</text></view>
+      <view class="tile"><text class="num">{{stats.humanInterventionRate}}%</text><text class="lab">转人工率</text></view>
+      <view class="tile"><text class="num">{{stats.missions}}</text><text class="lab">总任务</text></view>
+      <view class="tile"><text class="num">{{stats.active}}</text><text class="lab">进行中</text></view>
+      <view class="tile"><text class="num">{{stats.openEscalations}}</text><text class="lab">待处理升级</text></view>
+      <view class="tile"><text class="num">{{stats.windowed.p95Seconds}}s</text><text class="lab">P95 耗时</text></view>
+    </view>
+    <text class="foot">最近{{stats.windowed.size}}个任务：重试{{stats.windowed.retries}}次，重规划{{stats.windowed.replans}}次，工具调用{{stats.windowed.toolCalls}}次，模型成本 ${{stats.windowed.costUsd}}</text>
+
+    <view class="section">待处理升级</view>
+    <view wx:if="{{!escalations.length}}" class="empty">没有待处理的升级</view>
+    <view wx:for="{{escalations}}" wx:key="_id" class="item">
+      <view class="item-main" data-id="{{item.missionId}}" bindtap="onOpenMission">
+        <text class="item-title">{{item.reason}}</text>
+        <text class="item-sub">{{item.severity}} · {{item.at}}</text>
+      </view>
+      <view class="act" data-id="{{item._id}}" bindtap="onResolve">处理</view>
+    </view>
+
+    <view class="section">最近任务</view>
+    <view wx:for="{{missions}}" wx:key="_id" class="item" data-id="{{item._id}}" bindtap="onOpenMission">
+      <view class="item-main">
+        <text class="item-title">{{item.input || item.skill || '定时任务'}}</text>
+        <text class="item-sub">{{item.intent || '-'}} · {{item.at}}</text>
+      </view>
+      <text class="status status-{{item.status}}">{{item.statusText}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{timeline}}" class="mask" bindtap="onCloseTimeline">
+    <scroll-view class="panel" scroll-y catchtap="noop">
+      <text class="panel-title">{{timeline.mission.input || timeline.mission.skill}}</text>
+      <text class="item-sub">{{timeline.mission.intent}} · {{timeline.mission.skill}} · {{timeline.statusText}}</text>
+      <text wx:if="{{timeline.mission.objective.goal}}" class="item-sub">目标：{{timeline.mission.objective.goal}}</text>
+      <text wx:if="{{timeline.next.length}}" class="item-sub">接下来：{{timeline.next}}</text>
+      <view class="section">任务图</view>
+      <view wx:for="{{timeline.tasks}}" wx:key="key" class="line"><text class="line-agent">{{item.agent}}</text><text>{{item.key}} · {{item.status}}<text wx:if="{{item.attempts > 1}}"> · 第{{item.attempts}}次</text></text></view>
+      <view class="section">时间线</view>
+      <view wx:for="{{timeline.events}}" wx:key="index" class="line">
+        <text class="line-agent">{{item.agent}}</text>
+        <view class="line-body"><text>{{item.type}}<text wx:if="{{item.task}}"> · {{item.task}}</text></text><text wx:if="{{item.detail}}" class="line-detail">{{item.detail}}</text><text class="line-detail">{{item.at}}</text></view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

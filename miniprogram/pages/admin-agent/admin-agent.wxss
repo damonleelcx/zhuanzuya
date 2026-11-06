@@ -1,0 +1,24 @@
+.page { padding: 24rpx; background: #f6f6f9; min-height: 100vh; box-sizing: border-box; }
+.tiles { display: flex; flex-wrap: wrap; margin: -8rpx; }
+.tile { width: calc(33.33% - 16rpx); margin: 8rpx; padding: 20rpx 0; border-radius: 16rpx; background: #fff; text-align: center; }
+.num { display: block; font-size: 36rpx; font-weight: 600; color: #222; font-variant-numeric: tabular-nums; }
+.lab { display: block; margin-top: 4rpx; font-size: 22rpx; color: #888; }
+.foot { display: block; margin-top: 14rpx; font-size: 22rpx; color: #999; line-height: 1.5; }
+.section { margin: 30rpx 0 12rpx; font-size: 28rpx; font-weight: 600; color: #222; }
+.empty { padding: 30rpx; text-align: center; font-size: 25rpx; color: #aaa; }
+.item { display: flex; align-items: center; margin-bottom: 10rpx; padding: 20rpx; border-radius: 14rpx; background: #fff; }
+.item-main { flex: 1; min-width: 0; }
+.item-title { display: block; font-size: 27rpx; color: #222; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.item-sub { display: block; margin-top: 4rpx; font-size: 22rpx; color: #999; word-break: break-all; }
+.act { flex-shrink: 0; margin-left: 16rpx; padding: 8rpx 24rpx; border-radius: 30rpx; background: #5B5BF8; color: #fff; font-size: 24rpx; }
+.status { flex-shrink: 0; margin-left: 16rpx; font-size: 23rpx; color: #888; }
+.status-completed { color: #1B8A4B; }
+.status-escalated, .status-failed { color: #D9363E; }
+.status-waiting_approval { color: #B57F00; }
+.mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; z-index: 10; }
+.panel { width: 100%; height: 82vh; padding: 30rpx; box-sizing: border-box; border-radius: 24rpx 24rpx 0 0; background: #fff; }
+.panel-title { display: block; font-size: 30rpx; font-weight: 600; color: #222; }
+.line { display: flex; padding: 8rpx 0; font-size: 23rpx; color: #444; border-bottom: 1rpx solid #f3f3f3; }
+.line-agent { flex-shrink: 0; width: 130rpx; color: #5B5BF8; }
+.line-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.line-detail { font-size: 20rpx; color: #aaa; word-break: break-all; }

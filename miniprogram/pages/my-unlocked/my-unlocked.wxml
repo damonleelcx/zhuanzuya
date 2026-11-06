@@ -1,0 +1,70 @@
+<!-- pages/my-unlocked/my-unlocked.wxml - 我已解锁 -->
+<view class="page-container">
+  <!-- 未登录状态 -->
+  <view wx:if="{{notLogin}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">请先登录</text>
+    <text class="empty-hint">登录后可查看已解锁的房源</text>
+    <button class="btn-primary" style="margin-top: 30rpx; width: 300rpx;" bindtap="onGoLogin">去登录</button>
+  </view>
+
+  <view wx:elif="{{loading && list.length === 0}}" class="loading-wrap">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{list.length === 0}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">暂无解锁记录</text>
+    <text class="empty-hint">在房源详情页点击"联系Ta"即可解锁联系方式</text>
+  </view>
+
+  <view wx:else class="list-wrap">
+    <view
+      wx:for="{{list}}"
+      wx:key="_id"
+      class="unlock-card {{item.isOffline ? 'offline' : ''}}"
+    >
+      <!-- 房源信息行（点击跳转） -->
+      <view class="house-row" data-id="{{item.houseId}}" bindtap="onHouseTap">
+        <view class="cover-wrap">
+          <image
+            src="{{item.coverImage || '/assets/icons/empty-house.png'}}"
+            mode="aspectFill"
+            class="cover"
+            lazy-load
+          />
+          <view wx:if="{{item.isOffline}}" class="offline-mask"><text>已下架</text></view>
+        </view>
+        <view class="house-info">
+          <text class="house-title">{{item.title}}</text>
+          <text class="house-price">{{item.priceText}}<text class="unit"> 元/月</text></text>
+          <text class="house-city">{{item.cityText}}</text>
+        </view>
+        <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="arrow" />
+      </view>
+
+      <view class="divider" />
+
+      <!-- 联系方式 -->
+      <view class="contact-section">
+        <text class="contact-label">联系方式（{{item.timeText}}解锁）</text>
+        <view wx:if="{{item.contactPhone}}" class="contact-row" data-text="{{item.contactPhone}}" bindtap="onCopyTap">
+          <image src="/assets/icons/service.png" mode="aspectFit" class="contact-icon" />
+          <text class="contact-value">{{item.contactPhone}}</text>
+          <view class="copy-btn"><text>复制</text></view>
+        </view>
+        <view wx:if="{{item.contactWechat}}" class="contact-row" data-text="{{item.contactWechat}}" bindtap="onCopyTap">
+          <image src="/assets/icons/wechat-white.png" mode="aspectFit" class="contact-icon" />
+          <text class="contact-value">{{item.contactWechat}}</text>
+          <view class="copy-btn"><text>复制</text></view>
+        </view>
+        <view wx:if="{{!item.contactPhone && !item.contactWechat}}" class="no-contact">
+          <text>房东未填写联系方式</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="load-more-tip"><text>加载中...</text></view>
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="load-more-tip"><text>— 没有更多了 —</text></view>
+  </view>
+</view>

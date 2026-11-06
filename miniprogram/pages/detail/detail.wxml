@@ -1,0 +1,390 @@
+<!-- pages/detail/detail.wxml - 房源详情页 -->
+<view class="page-wrap">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <view class="skeleton-full"></view>
+  </view>
+
+  <block wx:elif="{{house}}">
+    <!-- 图片轮播 -->
+    <view class="image-carousel">
+      <swiper
+        class="swiper"
+        indicator-dots="{{false}}"
+        autoplay="{{false}}"
+        circular
+        bindchange="onSwiperChange"
+      >
+        <swiper-item
+          wx:for="{{house.images}}"
+          wx:key="index"
+          bindtap="onPreviewImage"
+          data-index="{{index}}"
+        >
+          <image src="{{item}}" mode="aspectFill" class="carousel-image" binderror="onImageError" data-index="{{index}}" />
+        </swiper-item>
+      </swiper>
+      <!-- 图片计数 -->
+      <view class="image-count">
+        <text>{{currentImageIndex + 1}}/{{house.images.length}}</text>
+      </view>
+      <!-- 顶部返回+分享+收藏按钮 -->
+      <view class="top-actions">
+        <view class="action-btn-circle" bindtap="navigateBack">
+          <image src="/assets/icons/arrow-right.png" mode="aspectFit" style="transform:rotate(180deg)" />
+        </view>
+        <view class="top-actions-right">
+          <button class="action-btn-circle share-btn-top" open-type="share" hover-class="none">
+            <image src="/assets/icons/share-white.svg" mode="aspectFit" class="share-img-top" />
+          </button>
+          <view class="action-btn-circle heart-btn {{isFavorite ? 'heart-active' : ''}}" bindtap="onToggleFavorite">
+            <image src="/assets/icons/heart-filled.png" mode="aspectFit" class="heart-img" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 基础信息卡片 -->
+    <view class="info-card">
+      <!-- 价格 -->
+      <view class="price-row">
+        <text class="price-main">{{house.price}}</text>
+        <text class="price-unit"> 元/月</text>
+        <text class="price-remain">{{house.remainText}}</text>
+      </view>
+
+      <!-- 验证标签 -->
+      <view wx:if="{{house.isOfficial || (house.status === 'approved' && (house.contractVerified || house.videoVerified))}}" class="verify-tags-row">
+        <view wx:if="{{house.isOfficial}}" class="verify-tag tag-official">官方代发</view>
+        <view wx:if="{{house.status === 'approved' && house.contractVerified}}" class="verify-tag tag-contract">合同已验证</view>
+        <view wx:if="{{house.status === 'approved' && house.videoVerified}}" class="verify-tag tag-video">房屋已验证</view>
+      </view>
+
+      <!-- 地址（可点击查看地图） -->
+      <view class="address-row" bindtap="onOpenMap">
+        <view class="map-badge">
+          <text class="map-pin-icon">📍</text>
+          <text class="map-badge-text">地图</text>
+        </view>
+        <text class="address-text">{{house.displayAddress}}</text>
+      </view>
+
+      <!-- 最近地铁站步行距离 -->
+      <view wx:if="{{house.nearestSubway}}" class="subway-hint">
+        <text class="subway-icon">🚇</text>
+        <text class="subway-text">{{house.nearestSubway}}</text>
+      </view>
+    </view>
+
+    <!-- 房源信息卡片 -->
+    <view class="detail-card">
+      <text class="section-title">房源信息</text>
+      <view class="info-grid">
+        <view class="info-item">
+          <text class="info-label">户型</text>
+          <text class="info-value">{{house.roomTypeText}}</text>
+        </view>
+        <view class="info-item" wx:if="{{house.houseTypeText}}">
+          <text class="info-label">类型</text>
+          <text class="info-value">{{house.houseTypeText}}</text>
+        </view>
+        <view class="info-item" wx:if="{{house.is_near_subway}}">
+          <text class="info-label"></text>
+          <text class="info-value">·近地铁</text>
+        </view>
+        <view class="info-item info-item-full" wx:if="{{house.nearestSubway}}">
+          <text class="info-label">地铁</text>
+          <text class="info-value">{{house.nearestSubway}}</text>
+        </view>
+        <view class="info-item" wx:if="{{house.is_near_business}}">
+          <text class="info-label"></text>
+          <text class="info-value">·近商圈</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">朝向</text>
+          <text class="info-value">{{house.orientation || '未知'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">楼层</text>
+          <text class="info-value">{{house.floor || '未知'}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">面积</text>
+          <text class="info-value">{{house.area ? house.area + '㎡' : '未知'}}</text>
+        </view>
+        <view class="info-item" wx:if="{{house.balcony}}">
+          <text class="info-label">阳台</text>
+          <text class="info-value">{{house.balcony}}</text>
+        </view>
+        <view class="info-item" wx:if="{{house.elevator}}">
+          <text class="info-label">电梯</text>
+          <text class="info-value">{{house.elevator}}</text>
+        </view>
+        <view class="info-item" wx:if="{{house.pet}}">
+          <text class="info-label">宠物</text>
+          <text class="info-value">{{house.pet}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">发布日期</text>
+          <text class="info-value">{{house.publishDateText}}</text>
+        </view>
+      </view>
+
+      <!-- 配套设施标签 -->
+      <view wx:if="{{house.facilities && house.facilities.length}}" class="facilities-wrap">
+        <text class="section-title" style="margin-top: 32rpx;">配套设施</text>
+        <view class="facilities-row">
+          <view wx:for="{{house.facilities}}" wx:key="index" class="facility-tag">{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 补充说明 -->
+      <view wx:if="{{house.notes}}" style="margin-top: 32rpx;">
+        <text class="section-title">补充说明</text>
+        <text class="notes-text">{{house.notes}}</text>
+      </view>
+    </view>
+
+    <!-- 联系方式（加密显示/解锁显示） -->
+    <view class="detail-card">
+      <text class="section-title">联系方式</text>
+      <view class="contact-row">
+        <view class="contact-avatar">
+          <image src="{{house.publisherAvatar || '/assets/icons/default-avatar.png'}}" mode="aspectFill" />
+        </view>
+        <view class="contact-info">
+          <text class="contact-name">{{house.publisherName || '房东'}}</text>
+          <block wx:if="{{!isContactUnlocked}}">
+            <view class="contact-methods">
+              <view wx:if="{{house.encryptedPhone}}" class="contact-method-item">
+                <view class="contact-method-tag phone-tag">电话</view>
+                <text class="contact-method-value">{{house.encryptedPhone}}</text>
+              </view>
+              <view wx:if="{{house.encryptedWechat}}" class="contact-method-item">
+                <view class="contact-method-tag wechat-tag">微信</view>
+                <text class="contact-method-value">{{house.encryptedWechat}}</text>
+              </view>
+              <view wx:if="{{house.encryptedPhone && !house.encryptedWechat}}" class="contact-hint">
+                <text>转租人优先通过电话沟通</text>
+              </view>
+              <view wx:if="{{!house.encryptedPhone && house.encryptedWechat}}" class="contact-hint">
+                <text>转租人优先通过微信沟通</text>
+              </view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="contact-methods">
+              <view wx:if="{{contactInfo.phone}}" class="contact-method-item" data-text="{{contactInfo.phone}}" bindtap="onCopyContact">
+                <view class="contact-method-tag phone-tag">电话</view>
+                <text class="contact-method-value">{{contactInfo.phone}}</text>
+                <view class="copy-btn"><text>复制</text></view>
+              </view>
+              <view wx:if="{{contactInfo.wechat}}" class="contact-method-item" data-text="{{contactInfo.wechat}}" bindtap="onCopyContact">
+                <view class="contact-method-tag wechat-tag">微信</view>
+                <text class="contact-method-value">{{contactInfo.wechat}}</text>
+                <view class="copy-btn"><text>复制</text></view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作区（给高度占位防止被遮挡） -->
+    <view style="height: 180rpx;" />
+  </block>
+
+  <!-- 解锁联系方式弹窗（支付功能关闭时不展示） -->
+  <view class="unlock-modal-mask" wx:if="{{showUnlockModal && paymentEnabled}}" catchtap="onCloseUnlockModal">
+    <view class="unlock-modal" catchtap="stopPropagation">
+      <!-- 关闭按钮 -->
+      <view class="modal-close" catchtap="onCloseUnlockModal">
+        <text class="close-icon">✕</text>
+      </view>
+
+      <!-- 标题 -->
+      <view class="modal-header">
+        <text class="modal-title">解锁联系方式</text>
+      </view>
+
+      <!-- 选项1：微信支付（单次付费） -->
+      <view class="unlock-option-card pay-card" bindtap="onWechatPay">
+        <view class="option-left">
+          <view class="option-icon-wrap pay-icon">
+            <text class="option-icon-text">付</text>
+          </view>
+          <view class="option-info">
+            <text class="option-title">微信支付</text>
+            <text class="option-desc">单次解锁，¥3.00/次，立即查看联系方式</text>
+          </view>
+        </view>
+        <view class="option-right">
+          <text class="option-action pay-text">去支付</text>
+          <text class="option-arrow">›</text>
+        </view>
+      </view>
+
+      <!-- 选项2：使用解锁卡 -->
+      <view class="unlock-option-card purchase-card" bindtap="{{hasPurchasedPackage && remainingUnlocks > 0 ? 'onUseUnlockCard' : 'onSinglePurchase'}}">
+        <view class="option-left">
+          <view class="option-icon-wrap buy-icon">
+            <text class="option-icon-text">卡</text>
+          </view>
+          <view class="option-info">
+            <text class="option-title">使用解锁卡</text>
+            <text wx:if="{{hasPurchasedPackage && remainingUnlocks > 0}}" class="option-desc">剩余{{remainingUnlocks}}次解锁次数，消耗1次立即查看</text>
+            <text wx:elif="{{hasPurchasedPackage && remainingUnlocks <= 0}}" class="option-desc">次数已用完，可继续购买套餐</text>
+            <text wx:else class="option-desc">暂无次数，请先购买，套餐购买更划算</text>
+          </view>
+        </view>
+        <view class="option-right">
+          <text wx:if="{{hasPurchasedPackage && remainingUnlocks > 0}}" class="option-action purchase-text">去使用</text>
+          <text wx:else class="option-action purchase-text">去购买</text>
+          <text class="option-arrow">›</text>
+        </view>
+      </view>
+
+      <!-- 底部说明 -->
+      <view class="modal-footer">
+        <text class="footer-tip">解锁后可查看完整联系方式，每次解锁对应一个房源</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar" wx:if="{{house}}">
+    <view
+      class="bottom-btn-outline heart-btn {{isFavorite ? 'heart-active' : ''}}"
+      bindtap="onToggleFavorite"
+    >
+      <image src="/assets/icons/heart-filled.png" mode="aspectFit" class="heart-img-sm" />
+      <text>{{isFavorite ? '已收藏' : '收藏'}}</text>
+    </view>
+    <view
+      class="bottom-btn-outline"
+      bindtap="onReportTap"
+    >
+      <text class="report-icon-sm">⚠️</text>
+      <text>举报</text>
+    </view>
+    <button
+      class="bottom-btn-primary {{isInterested ? 'disabled' : ''}}"
+      bindtap="onInterestTap"
+      disabled="{{isInterested}}"
+    >
+      <text>{{isInterested ? '已表达意向' : '我感兴趣'}}</text>
+    </button>
+    <button
+      class="bottom-btn-unlock {{isContactUnlocked ? 'disabled' : ''}}"
+      bindtap="onUnlockContactTap"
+      disabled="{{isContactUnlocked || unlockLoading}}"
+      loading="{{unlockLoading}}"
+    >
+      <text>{{house.isOwner ? '我的房源' : (isContactUnlocked ? '已解锁' : '联系Ta')}}</text>
+    </button>
+  </view>
+</view>
+
+<!-- 表达意向弹窗 -->
+<view wx:if="{{showInterestModal}}" class="modal-mask" bindtap="onCloseInterestModal">
+  <view class="interest-modal" catchtap="stopPropagation">
+    <view class="modal-close-btn" catchtap="onCloseInterestModal">
+      <text class="modal-close-icon">×</text>
+    </view>
+
+    <text class="interest-modal-title">表达意向</text>
+    <text class="interest-modal-desc">确认后，房源发布者可看到您对该房源感兴趣，并可查看您的联系方式。</text>
+
+    <view wx:if="{{interestHasSavedContact}}" class="interest-saved-hint">
+      <text class="interest-saved-text">已自动填入您保存的联系方式</text>
+    </view>
+
+    <view class="interest-input-wrap">
+      <text class="interest-input-label">手机号</text>
+      <input
+        class="interest-input"
+        type="number"
+        placeholder="请输入手机号"
+        maxlength="11"
+        value="{{interestPhone}}"
+        bindinput="onInterestPhoneInput"
+      />
+    </view>
+
+    <view class="interest-input-wrap">
+      <text class="interest-input-label">微信号</text>
+      <input
+        class="interest-input"
+        placeholder="请输入微信号"
+        maxlength="30"
+        value="{{interestWechat}}"
+        bindinput="onInterestWechatInput"
+      />
+    </view>
+
+    <text class="interest-required-tip">* 手机号和微信号至少填写一项</text>
+    <text class="interest-setting-tip">可在「我的」页面提前设置联系方式，下次自动填入</text>
+
+    <view class="interest-actions">
+      <view class="interest-btn cancel" bindtap="onCloseInterestModal">取消</view>
+      <view class="interest-btn confirm" bindtap="onInterestConfirm">确认意向</view>
+    </view>
+  </view>
+</view>
+
+<!-- 举报弹窗 -->
+<view class="report-mask" wx:if="{{showReportModal}}" bindtap="closeReportModal">
+  <view class="report-modal" catchtap="stopPropagation">
+    <view class="report-header">
+      <text class="report-title">举报房源</text>
+      <text class="report-close" bindtap="closeReportModal">✕</text>
+    </view>
+    <scroll-view scroll-y class="report-body">
+      <view class="report-options">
+        <view
+          wx:for="{{reportReasons}}"
+          wx:key="index"
+          class="report-option {{reportSelected === index ? 'active' : ''}}"
+          data-index="{{index}}"
+          bindtap="selectReportReason"
+        >
+          <view class="report-radio {{reportSelected === index ? 'checked' : ''}}"></view>
+          <text>{{item}}</text>
+        </view>
+      </view>
+      <textarea
+        class="report-textarea"
+        placeholder="请描述具体问题，帮助我们更好地处理（选填）"
+        placeholder-style="color:#bbb"
+        value="{{reportDescription}}"
+        bindinput="onReportDescInput"
+        maxlength="200"
+      />
+      <!-- 证据图片上传 -->
+      <view class="report-evidence">
+        <text class="report-evidence-title">上传证据截图（选填，最多3张）</text>
+        <view class="report-images">
+          <view wx:for="{{reportImages}}" wx:key="index" class="report-img-item">
+            <image src="{{item}}" mode="aspectFill" class="report-img" />
+            <view class="report-img-del" data-index="{{index}}" bindtap="deleteReportImage">
+              <text>✕</text>
+            </view>
+          </view>
+          <view wx:if="{{reportImages.length < 3}}" class="report-img-add" bindtap="addReportImage">
+            <text class="report-img-add-icon">+</text>
+            <text class="report-img-add-text">{{reportImages.length}}/3</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <button class="report-submit-btn" bindtap="submitReport" disabled="{{reportSelected === -1 || reportSubmitting}}" loading="{{reportSubmitting}}">
+      提交举报
+    </button>
+  </view>
+</view>
+
+<!-- 转租鸭入口：放在根层级，不受其他弹层影响 -->
+<view wx:if="{{house}}" class="duck-ask" bindtap="onAskDuck">
+  <image class="duck-ask-img" src="/assets/agent/serious.jpg" mode="aspectFill" />
+  <text class="duck-ask-text">问鸭鸭这套靠谱吗</text>
+</view>

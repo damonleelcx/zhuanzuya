@@ -1,0 +1,917 @@
+/* pages/index/index.wxss - 主页样式 */
+
+.page-wrap {
+  min-height: 100vh;
+  background: linear-gradient(170deg, #ECEEF8 0%, #F2F3FA 30%, #F5F4FB 60%, #F0F1F8 100%);
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== 顶部搜索区（自定义导航栏） ===== */
+.search-header {
+  background: linear-gradient(180deg, #4F4AE8 0%, #5B5BF8 30%, #7B73FF 60%, #9B97F0 85%, #ECEEF8 100%);
+  padding-bottom: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.status-bar {
+  width: 100%;
+}
+
+.custom-nav-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12rpx 32rpx 8rpx;
+}
+
+.nav-title {
+  font-size: 42rpx;
+  font-weight: 700;
+  letter-spacing: 8rpx;
+  color: #ffffff;
+  text-shadow: 0 2rpx 12rpx rgba(79, 74, 232, 0.5), 0 0 30rpx rgba(123, 115, 255, 0.2);
+  line-height: 1.2;
+}
+
+.nav-slogan {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 4rpx;
+  line-height: 1.2;
+}
+
+.nav-title.font-loaded {
+  font-family: 'ArtTitle', sans-serif;
+  background: linear-gradient(135deg, #FFFFFF 0%, #D4CFFF 50%, #FFE4EC 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2rpx 8rpx rgba(91, 91, 248, 0.4));
+}
+
+.title-bar {
+  display: none;
+}
+
+/* 居中对齐的标题栏 */
+.title-bar.center-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2rpx 8rpx rgba(91, 91, 248, 0.3);
+}
+
+.search-bar {
+  margin: 0 24rpx 16rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 40rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(91, 91, 248, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.search-icon {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.search-icon image {
+  width: 100%;
+  height: 100%;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1a1a1a;
+  height: 72rpx;
+  line-height: 72rpx;
+}
+
+.search-clear {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.search-clear image {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== 广告轮播 Banner ===== */
+.ad-banner {
+  background: transparent;
+  padding: 0;
+}
+
+.ad-swiper {
+  width: 100%;
+  height: 280rpx;
+}
+
+.ad-item {
+  width: 100%;
+  height: 280rpx;
+  padding: 16rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.ad-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.more-cities-btn {
+  color: #5B5BF8 !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  border: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 当前位置独占行 */
+.location-current-row {
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  margin-bottom: 16rpx;
+}
+
+.location-current {
+  width: 100% !important;
+  text-align: center;
+}
+
+/* 热门城市5列网格 */
+.city-grid-5 {
+  gap: 16rpx 16rpx;
+}
+
+.city-grid-5 .filter-option-item {
+  width: calc((100% - 64rpx) / 5);
+  text-align: center;
+}
+
+/* ===== 城市分组 ===== */
+.city-group {
+  margin-bottom: 16rpx;
+}
+
+.city-group-title {
+  font-size: 24rpx;
+  color: #999999;
+  padding: 16rpx 0 8rpx;
+  font-weight: 600;
+}
+
+/* ===== 筛选标签行 ===== */
+.filter-tabs {
+  display: flex;
+  flex-direction: row;
+  padding: 0 12rpx 0;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1rpx solid rgba(91, 91, 248, 0.06);
+  box-shadow: 0 2rpx 16rpx rgba(91, 91, 248, 0.06);
+}
+
+.filter-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  font-size: 28rpx;
+  color: #555555;
+  font-weight: 500;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.filter-tab text {
+  max-width: 140rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-tab.active,
+.filter-tab.selected {
+  color: #5B5BF8;
+  font-weight: 700;
+}
+
+.filter-tab.active::after,
+.filter-tab.selected::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background: #5B5BF8;
+  border-radius: 2rpx;
+}
+
+.filter-arrow {
+  width: 24rpx;
+  height: 24rpx;
+  margin-left: 8rpx;
+  transition: transform 0.2s;
+}
+
+.filter-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+/* ===== 筛选遮罩 & 面板 ===== */
+.filter-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  backdrop-filter: blur(4px);
+}
+
+.filter-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10rpx);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.filter-panel.show {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.filter-panel-inner {
+  background: #ffffff;
+  border-radius: 0 0 24rpx 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(91, 91, 248, 0.12);
+  /* 上方留出导航栏+搜索栏+筛选标签的高度 */
+  margin-top: 280rpx;
+}
+
+.filter-scroll {
+  max-height: 400rpx;
+}
+
+.filter-options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 24rpx 20rpx;
+  gap: 16rpx;
+}
+
+.filter-option-item {
+  padding: 14rpx 28rpx;
+  background: var(--bg);
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #555555;
+  border: 2rpx solid transparent;
+  transition: all 0.15s;
+}
+
+.filter-option-item.active {
+  background: linear-gradient(135deg, #EDEDFF, #E8E6FF);
+  color: #5B5BF8;
+  border-color: #5B5BF8;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(91, 91, 248, 0.15);
+}
+
+.filter-options-list {
+  padding: 8rpx 0;
+}
+
+.filter-option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 32rpx;
+  font-size: 28rpx;
+  color: #333333;
+  border-bottom: 1rpx solid var(--border);
+}
+
+.filter-option-row.active {
+  color: #5B5BF8;
+  font-weight: 600;
+  background: #F8F7FF;
+}
+
+.check-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+/* 排序面板选中勾选标记 */
+.sort-option-row {
+  padding: 32rpx;
+}
+
+.sort-check {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: #5B5BF8;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sort-check::after {
+  content: '';
+  position: absolute;
+  left: 12rpx;
+  top: 7rpx;
+  width: 10rpx;
+  height: 18rpx;
+  border: solid #fff;
+  border-width: 0 3rpx 3rpx 0;
+  transform: rotate(45deg);
+}
+
+.filter-panel-footer {
+  display: flex;
+  padding: 20rpx 24rpx;
+  border-top: 1rpx solid #eeeeee;
+  gap: 16rpx;
+}
+
+.btn-reset {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  color: #666666;
+  background: var(--bg);
+}
+
+.btn-confirm {
+  flex: 2;
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #5B5BF8, #8B5CF6);
+  box-shadow: 0 4rpx 12rpx rgba(91, 91, 248, 0.3);
+}
+
+/* ===== 房源列表 ===== */
+.house-list {
+  flex: 1;
+  padding-top: 16rpx;
+}
+
+/* ===== 列表/地图切换 ===== */
+.view-mode-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 16rpx 32rpx 0;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 12rpx 28rpx;
+  border-radius: 32rpx;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2rpx solid transparent;
+  font-size: 26rpx;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.mode-btn.active {
+  background: #5B5BF8;
+  color: #fff;
+  box-shadow: 0 4rpx 16rpx rgba(91, 91, 248, 0.3);
+}
+
+.mode-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+/* ===== 地图模式 ===== */
+.map-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: #f5f5f5;
+}
+
+.house-map {
+  width: 100%;
+  background: #f5f5f5;
+}
+
+/* ===== 房源卡片 ===== */
+.house-card {
+  background: rgba(255, 255, 255, 0.92);
+  margin: 0 24rpx 20rpx;
+  border-radius: 20rpx;
+  padding: 24rpx 24rpx 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(91, 91, 248, 0.07), 0 1rpx 4rpx rgba(0, 0, 0, 0.03);
+  border: 1rpx solid rgba(91, 91, 248, 0.05);
+  transition: box-shadow 0.2s;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.avatar-container {
+  margin-right: 12rpx;
+}
+
+.publisher-avatar {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  border: 2rpx solid #ffffff;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.room-type-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.house-type-tag {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-left: 12rpx;
+}
+
+.card-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* 诊断区域样式 */
+.diagnose-wrap {
+  padding: 40rpx 32rpx;
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  margin: 32rpx;
+  border: 2rpx dashed #d0d0d0;
+}
+
+.btn-optimize {
+  background: linear-gradient(135deg, #1890ff, #096dd9);
+  color: white;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(24, 144, 255, 0.3);
+}
+
+.btn-optimize[disabled] {
+  background: #ccc;
+  box-shadow: none;
+}
+
+.date-label {
+  font-size: 20rpx;
+  color: #333333;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.date-value {
+  font-size: 22rpx;
+  color: #1a1a1a;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ===== 图片区 ===== */
+.card-images {
+  display: flex;
+  gap: 8rpx;
+  margin-bottom: 16rpx;
+  height: 180rpx;
+}
+
+.card-image-wrap {
+  flex: 1;
+  border-radius: 10rpx;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+.card-image {
+  width: 100%;
+  height: 180rpx;
+  display: block;
+}
+
+.card-image-wrap.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-image-placeholder {
+  width: 60rpx;
+  height: 60rpx;
+  opacity: 0.3;
+}
+
+/* ===== 价格行 ===== */
+.card-price-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.card-price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #FF6B2B;
+  margin-right: 12rpx;
+}
+
+.card-remain {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: #1a1a1a;
+  font-weight: 600;
+  background: #F8F7FF;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+}
+
+/* ===== 标签样式 ===== */
+.tag {
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  margin-right: 8rpx;
+}
+
+.tag-orange {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(255, 107, 43, 0.08));
+  color: #FF9800;
+  border: 1rpx solid rgba(255, 152, 0, 0.2);
+}
+
+.tag-blue {
+  background: linear-gradient(135deg, rgba(91, 91, 248, 0.1), rgba(139, 92, 246, 0.08));
+  color: #5B5BF8;
+  border: 1rpx solid rgba(91, 91, 248, 0.2);
+}
+
+.tag-green {
+  background: linear-gradient(135deg, rgba(82, 196, 26, 0.1), rgba(45, 166, 76, 0.08));
+  color: #389e0d;
+  border: 1rpx solid rgba(82, 196, 26, 0.2);
+}
+
+/* ===== 地址行 ===== */
+.card-address {
+  font-size: 24rpx;
+  color: #1a1a1a;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== 骨架屏 ===== */
+.house-card.skeleton {
+  pointer-events: none;
+}
+
+.skeleton-header {
+  height: 40rpx;
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, #e8eaf0 50%, var(--bg-subtle) 75%);
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+  animation: shimmer 1.2s infinite;
+}
+
+.skeleton-images {
+  height: 180rpx;
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, #e8eaf0 50%, var(--bg-subtle) 75%);
+  border-radius: 10rpx;
+  margin-bottom: 16rpx;
+  animation: shimmer 1.2s infinite;
+}
+
+.skeleton-info {
+  height: 48rpx;
+  background: linear-gradient(90deg, var(--bg-subtle) 25%, #e8eaf0 50%, var(--bg-subtle) 75%);
+  border-radius: 8rpx;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* ===== 加载更多 ===== */
+.load-more {
+  text-align: center;
+  padding: 32rpx 24rpx;
+  color: #aaa;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+}
+
+/* ===== 区域选择面板样式 ===== */
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f5;
+  background: linear-gradient(135deg, #F8F7FF, #ffffff);
+  border-radius: 0 0 24rpx 0;
+}
+
+.filter-panel-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.filter-group {
+  padding: 0 20rpx;
+}
+
+.filter-group-title {
+  font-size: 24rpx;
+  color: #8c8c8c;
+  padding: 16rpx 0 8rpx;
+  font-weight: 500;
+}
+
+.filter-group .filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  padding-bottom: 12rpx;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #666666;
+  font-size: 28rpx;
+  padding: 8rpx 0;
+  margin-right: 20rpx;
+}
+
+.back-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.city-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* ===== 两列户型选择样式 ===== */
+.room-type-two-columns {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx;
+}
+
+.room-type-column {
+  flex: 1;
+}
+
+.column-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 20rpx;
+  padding-left: 12rpx;
+  border-left: 6rpx solid #5B5BF8;
+}
+
+.room-type-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.room-type-option {
+  padding: 20rpx 16rpx;
+  background: var(--bg);
+  border-radius: 12rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #555555;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s ease;
+  border: 2rpx solid transparent;
+}
+
+.room-type-option.active {
+  background: linear-gradient(135deg, #5B5BF8, #7B6CF8);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(91, 91, 248, 0.3);
+}
+
+.room-type-option .check-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+/* ===== 地图空状态 ===== */
+.map-empty {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 245, 245, 0.96);
+  z-index: 10;
+}
+
+.map-empty-icon {
+  width: 160rpx;
+  height: 160rpx;
+  opacity: 0.5;
+  margin-bottom: 24rpx;
+}
+
+.map-empty-text {
+  font-size: 30rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.map-empty-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* ===== 房源类型筛选已统一使用 filter-options-grid ===== */
+
+/* ===== 户型筛选 picker-view（和发布页一致） ===== */
+.filter-room-section {
+  padding: 0 24rpx;
+  margin-bottom: 8rpx;
+}
+
+.filter-room-section-title {
+  font-size: 30rpx;
+  color: #1a1a1a;
+  padding: 20rpx 0 12rpx;
+  font-weight: 700;
+}
+
+.filter-room-section.section-active .filter-room-section-title {
+  color: #5B5BF8;
+}
+
+.filter-room-section.section-active .filter-room-section-title::after {
+  content: ' ✓';
+  font-size: 28rpx;
+}
+
+.room-picker-wrapper {
+  padding: 0 8rpx;
+}
+
+.room-picker-view {
+  height: 320rpx;
+  margin-bottom: 8rpx;
+}
+
+.room-picker-item {
+  text-align: center;
+  font-size: 30rpx;
+  color: #333;
+  line-height: 64rpx;
+  height: 64rpx;
+  font-weight: 500;
+}
+
+.room-picker-indicator {
+  background: rgba(91, 91, 248, 0.12);
+  border-radius: 12rpx;
+  border-top: 2rpx solid #5B5BF8;
+  border-bottom: 2rpx solid #5B5BF8;
+}
+
+.room-picker-preview {
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #5B5BF8;
+  padding: 8rpx 0 16rpx;
+}
+
+.filter-room-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  padding: 8rpx 0 20rpx;
+}
+
+/* 合租三选项一排平分 */
+.filter-room-sub-item {
+  flex: 1;
+  text-align: center;
+}
+
+/* ===== 房源类型筛选：三行布局 ===== */
+.house-type-single-row {
+  padding: 12rpx 20rpx 0;
+}
+
+.house-type-single-row .filter-option-item {
+  width: 100%;
+  text-align: center;
+  padding: 16rpx 0;
+}
+
+.house-type-grid-4 {
+  padding: 12rpx 20rpx;
+  gap: 16rpx;
+}
+
+.house-type-grid-4 .filter-option-item {
+  width: calc((100% - 48rpx) / 4);
+  text-align: center;
+}
+
+
+/* 转租鸭入口 */
+.duck-fab { position: fixed; right: 24rpx; bottom: calc(190rpx + env(safe-area-inset-bottom)); z-index: 50; display: flex; flex-direction: column; align-items: center; }
+.duck-fab-img { width: 96rpx; height: 96rpx; border-radius: 50%; border: 4rpx solid #FFD84D; box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, .18); }
+.duck-fab-text { margin-top: 4rpx; padding: 2rpx 12rpx; border-radius: 20rpx; background: #fff; color: #5B5BF8; font-size: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, .1); }

@@ -1,0 +1,23 @@
+{
+  "libVersion": "3.15.1",
+  "projectname": "个人转租小程序",
+  "setting": {
+    "urlCheck": true,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false,
+    "skylineRenderEnable": false,
+    "preloadBackgroundData": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "compileHotReLoad": true,
+    "useApiHook": true,
+    "useStaticServer": false,
+    "useLanDebug": false,
+    "showES6CompileOption": false,
+    "checkInvalidKey": true,
+    "ignoreDevUnusedFiles": true,
+    "bigPackageSizeSupport": false
+  },
+  "cloudfunctionRoot": "miniprogram/cloudfunctions/",
+  "cloudEnv": "cloud1-9ghkwfwh09869e9d"
+}

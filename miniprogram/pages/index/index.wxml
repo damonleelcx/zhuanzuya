@@ -1,0 +1,479 @@
+<!-- pages/index/index.wxml - 主页找房源 -->
+<view class="page-wrap">
+  <!-- 顶部搜索栏（含自定义导航栏占位） -->
+  <view class="search-header">
+    <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+    <view class="custom-nav-bar">
+      <text class="nav-title {{titleFontLoaded ? 'font-loaded' : ''}}">转租鸭</text>
+      <text class="nav-slogan">仅支持个人房源转租·拒绝中介和假房源</text>
+    </view>
+    <view class="search-bar">
+      <view class="search-icon">
+        <image src="/assets/icons/search.png" mode="aspectFit" />
+      </view>
+      <input
+        class="search-input"
+        placeholder="搜索小区名、地铁站、所在区域等"
+        placeholder-style="color:#bbb"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        confirm-type="search"
+      />
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="onSearchClear">
+        <image src="/assets/icons/close.png" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 广告轮播 Banner -->
+  <view class="ad-banner" wx:if="{{adList.length}}">
+    <swiper
+      class="ad-swiper"
+      autoplay="{{true}}"
+      interval="{{3500}}"
+      circular="{{true}}"
+      indicator-dots="{{adList.length > 1}}"
+      indicator-color="rgba(255,255,255,0.5)"
+      indicator-active-color="#ffffff"
+    >
+      <swiper-item wx:for="{{adList}}" wx:key="index">
+        <view class="ad-item" bindtap="onAdTap" data-index="{{index}}">
+          <image class="ad-image" src="{{item.image}}" mode="aspectFill" />
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+    <!-- 筛选标签行 -->
+    <view class="filter-tabs">
+      <view
+        class="filter-tab {{activeFilter === 'location' ? 'active' : ''}} {{filters.location ? 'selected' : ''}}"
+        data-type="location"
+        bindtap="toggleFilter"
+      >
+        <text>{{filterLabels.location}}</text>
+        <image src="/assets/icons/arrow-down.png" class="filter-arrow {{activeFilter === 'location' ? 'rotated' : ''}}" mode="aspectFit" />
+      </view>
+      <view
+        class="filter-tab {{activeFilter === 'roomType' ? 'active' : ''}} {{filters.roomType ? 'selected' : ''}}"
+        data-type="roomType"
+        bindtap="toggleFilter"
+      >
+        <text>{{filterLabels.roomType}}</text>
+        <image src="/assets/icons/arrow-down.png" class="filter-arrow {{activeFilter === 'roomType' ? 'rotated' : ''}}" mode="aspectFit" />
+      </view>
+      <view
+        class="filter-tab {{activeFilter === 'houseType' ? 'active' : ''}} {{filters.houseType ? 'selected' : ''}}"
+        data-type="houseType"
+        bindtap="toggleFilter"
+      >
+        <text>{{filterLabels.houseType}}</text>
+        <image src="/assets/icons/arrow-down.png" class="filter-arrow {{activeFilter === 'houseType' ? 'rotated' : ''}}" mode="aspectFit" />
+      </view>
+      <view
+        class="filter-tab {{activeFilter === 'price' ? 'active' : ''}} {{(filters.priceMin || filters.priceMax) ? 'selected' : ''}}"
+        data-type="price"
+        bindtap="toggleFilter"
+      >
+        <text>{{filterLabels.price}}</text>
+        <image src="/assets/icons/arrow-down.png" class="filter-arrow {{activeFilter === 'price' ? 'rotated' : ''}}" mode="aspectFit" />
+      </view>
+      <view
+        class="filter-tab {{activeFilter === 'sort' ? 'active' : ''}} {{currentSort !== 'createdAt_desc' ? 'selected' : ''}}"
+        data-type="sort"
+        bindtap="toggleFilter"
+      >
+        <text>{{filterLabels.sort}}</text>
+        <image src="/assets/icons/arrow-down.png" class="filter-arrow {{activeFilter === 'sort' ? 'rotated' : ''}}" mode="aspectFit" />
+      </view>
+    </view>
+  
+  <!-- 列表/地图切换 -->
+  <view class="view-mode-switch">
+    <view class="mode-btn {{viewMode === 'list' ? 'active' : ''}}" data-mode="list" bindtap="toggleViewMode">
+      <image src="/assets/icons/menu.png" mode="aspectFit" class="mode-icon" />
+      <text>列表</text>
+    </view>
+    <view class="mode-btn {{viewMode === 'map' ? 'active' : ''}}" data-mode="map" bindtap="toggleViewMode">
+      <image src="/assets/icons/location.png" mode="aspectFit" class="mode-icon" />
+      <text>地图</text>
+    </view>
+  </view>
+
+  <!-- 筛选遮罩 -->
+  <view
+    wx:if="{{activeFilter}}"
+    class="filter-mask"
+    bindtap="closeFilter"
+  />
+
+  <!-- 筛选面板：位置 -->
+  <view class="filter-panel {{activeFilter === 'location' ? 'show' : ''}}">
+    <view class="filter-panel-inner">
+      <!-- 更多城市面板（二级） -->
+      <block wx:if="{{showAllCities}}">
+        <view class="filter-panel-header">
+          <view class="back-btn" bindtap="closeAllCities">
+            <image src="/assets/icons/arrow-right.png" mode="aspectFit" class="back-icon" style="transform: rotate(180deg);" />
+            <text>返回</text>
+          </view>
+          <text class="city-title">选择城市</text>
+        </view>
+        <scroll-view scroll-y class="filter-scroll" style="max-height: 60vh;">
+          <view wx:for="{{allCityGroups}}" wx:key="province" class="city-group">
+            <view class="city-group-title">{{item.province}}</view>
+            <view class="filter-options-grid">
+              <view
+                wx:for="{{item.cities}}"
+                wx:for-item="city"
+                wx:for-index="cidx"
+                wx:key="cidx"
+                class="filter-option-item {{filters.location === city ? 'active' : ''}}"
+                data-value="{{city}}"
+                bindtap="selectLocationFromAll"
+              >{{city}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="filter-panel-footer">
+          <view class="btn-reset" bindtap="resetFilter">重置</view>
+          <view class="btn-confirm" bindtap="confirmFilterFromAll">确定</view>
+        </view>
+      </block>
+      <!-- 默认城市列表 -->
+      <block wx:else>
+        <scroll-view scroll-y class="filter-scroll">
+          <!-- 热门城市（5列网格） -->
+          <view class="filter-options-grid city-grid-5">
+            <view
+              wx:for="{{hotCities}}"
+              wx:key="index"
+              class="filter-option-item {{filters.location === item || selectedCityHighlight === item ? 'active' : ''}}"
+              data-value="{{item}}"
+              bindtap="selectLocation"
+            >{{item}}</view>
+          </view>
+          <!-- 更多城市（独占一行，居中） -->
+          <view class="location-current-row" style="border-bottom: none; border-top: 1rpx solid #f0f0f0; margin-top: 0; padding-top: 16rpx; margin-bottom: 0;">
+            <view class="filter-option-item more-cities-btn location-current" bindtap="openAllCities">
+              <text>更多城市</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="filter-panel-footer">
+          <view class="btn-reset" bindtap="resetFilter">重置</view>
+          <view class="btn-confirm" bindtap="confirmFilter">确定</view>
+        </view>
+      </block>
+    </view>
+  </view>
+  
+  <!-- 区域选择面板 -->
+  <view class="filter-panel {{showDistrictPanel ? 'show' : ''}}">
+    <view class="filter-panel-inner">
+      <view class="filter-panel-header">
+        <view class="back-btn" bindtap="closeDistrictPanel">
+          <image src="/assets/icons/arrow-right.png" mode="aspectFit" class="back-icon" style="transform: rotate(180deg);" />
+          <text>返回</text>
+        </view>
+        <text class="city-title">{{selectedCity}} - 选择区域</text>
+      </view>
+      <scroll-view scroll-y class="filter-scroll">
+        <view class="filter-options-grid">
+          <view
+            class="filter-option-item {{filters.location === selectedCity ? 'active' : ''}}"
+            bindtap="selectWholeCity"
+          >不限</view>
+          <view
+            wx:for="{{cityDistricts[selectedCity] || []}}"
+            wx:key="index"
+            class="filter-option-item {{filters.location === selectedCity + '-' + item ? 'active' : ''}}"
+            data-value="{{item}}"
+            bindtap="selectDistrict"
+          >{{item}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 筛选面板：户型 -->
+  <view class="filter-panel {{activeFilter === 'roomType' ? 'show' : ''}}">
+    <view class="filter-panel-inner">
+      <view class="filter-panel-header">
+        <text class="filter-panel-title">选择户型</text>
+      </view>
+      <scroll-view scroll-y class="filter-scroll" style="max-height: 600rpx;">
+        <!-- 整租：滚动选择 室+厅+卫 -->
+        <view class="filter-room-section {{roomSelectMode === 'whole' ? 'section-active' : ''}}">
+          <view class="filter-room-section-title">整租</view>
+          <view class="room-picker-wrapper">
+            <picker-view
+              class="room-picker-view"
+              indicator-class="room-picker-indicator"
+              value="{{roomPickerValue}}"
+              bindchange="onRoomPickerChange"
+            >
+              <picker-view-column>
+                <view wx:for="{{roomOptions}}" wx:key="*this" class="room-picker-item">
+                  {{item}}室
+                </view>
+              </picker-view-column>
+              <picker-view-column>
+                <view wx:for="{{hallOptions}}" wx:key="*this" class="room-picker-item">
+                  {{item}}厅
+                </view>
+              </picker-view-column>
+              <picker-view-column>
+                <view wx:for="{{bathOptions}}" wx:key="*this" class="room-picker-item">
+                  {{item}}卫
+                </view>
+              </picker-view-column>
+            </picker-view>
+            <view class="room-picker-preview">
+              {{roomOptions[roomPickerValue[0]]}}室{{hallOptions[roomPickerValue[1]]}}厅{{bathOptions[roomPickerValue[2]]}}卫
+            </view>
+          </view>
+        </view>
+
+        <!-- 合租 -->
+        <view class="filter-room-section {{roomSelectMode === 'sub' ? 'section-active' : ''}}">
+          <view class="filter-room-section-title">合租</view>
+          <view class="filter-room-options">
+            <block wx:for="{{roomTypeGroups}}" wx:key="group">
+              <view
+                wx:for="{{item.items}}"
+                wx:for-item="name"
+                wx:for-index="idx"
+                wx:key="idx"
+                class="filter-option-item filter-room-sub-item {{filters.roomType === item.values[idx] ? 'active' : ''}}"
+                data-value="{{item.values[idx]}}"
+                bindtap="onSelectRoomType"
+              >{{name}}</view>
+            </block>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="filter-panel-footer">
+        <view class="btn-reset" bindtap="resetFilter">重置</view>
+        <view class="btn-confirm" bindtap="confirmFilter">确定</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选面板：价格 -->
+  <view class="filter-panel {{activeFilter === 'price' ? 'show' : ''}}">
+    <view class="filter-panel-inner">
+      <view class="filter-options-list">
+        <view
+          wx:for="{{priceOptions}}"
+          wx:key="label"
+          class="filter-option-row {{filters.priceMin === item.min && filters.priceMax === item.max ? 'active' : ''}}"
+          data-min="{{item.min}}"
+          data-max="{{item.max}}"
+          data-label="{{item.label}}"
+          bindtap="selectPrice"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+      <view class="filter-panel-footer">
+        <view class="btn-reset" bindtap="resetFilter">重置</view>
+        <view class="btn-confirm" bindtap="confirmFilter">确定</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排序面板 -->
+  <view class="filter-panel {{activeFilter === 'sort' ? 'show' : ''}}">
+    <view class="filter-panel-inner">
+      <view class="filter-panel-header">
+        <text class="filter-panel-title">排序方式</text>
+      </view>
+      <view class="filter-options-list">
+        <view
+          wx:for="{{sortOptions}}"
+          wx:key="value"
+          class="filter-option-row sort-option-row {{currentSort === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="selectSort"
+        >
+          <text>{{item.label}}</text>
+          <view wx:if="{{currentSort === item.value}}" class="sort-check"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选面板：房源类型 -->
+  <view class="filter-panel {{activeFilter === 'houseType' ? 'show' : ''}}">
+    <view class="filter-panel-inner">
+      <view class="filter-panel-header">
+        <text class="filter-panel-title">选择房源类型</text>
+      </view>
+      <scroll-view scroll-y class="filter-scroll">
+        <!-- 不限 独占一行 -->
+        <view class="house-type-single-row">
+          <view
+            class="filter-option-item {{filters.houseType === '' ? 'active' : ''}}"
+            data-value=""
+            data-label="不限"
+            bindtap="selectHouseType"
+          >不限</view>
+        </view>
+        <!-- 四个类型一行 -->
+        <view class="filter-options-grid house-type-grid-4">
+          <view
+            wx:for="{{houseTypeMiddleOptions}}"
+            wx:key="value"
+            class="filter-option-item {{filters.houseType === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}"
+            data-label="{{item.label}}"
+            bindtap="selectHouseType"
+          >{{item.label}}</view>
+        </view>
+        <!-- 其他 独占一行 -->
+        <view class="house-type-single-row">
+          <view
+            class="filter-option-item {{filters.houseType === 'other' ? 'active' : ''}}"
+            data-value="other"
+            data-label="其他"
+            bindtap="selectHouseType"
+          >其他</view>
+        </view>
+      </scroll-view>
+      <view class="filter-panel-footer">
+        <view class="btn-reset" bindtap="resetFilter">重置</view>
+        <view class="btn-confirm" bindtap="confirmFilter">确定</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 房源列表 -->
+  <scroll-view
+    wx:if="{{viewMode === 'list'}}"
+    class="house-list"
+    scroll-y
+    enhanced
+    bounces
+    show-scrollbar="{{false}}"
+  >
+    <!-- 加载中骨架屏 -->
+    <block wx:if="{{loading && houseList.length === 0}}">
+      <view wx:for="{{[1,2,3]}}" wx:key="index" class="house-card skeleton">
+        <view class="skeleton-header"></view>
+        <view class="skeleton-images"></view>
+        <view class="skeleton-info"></view>
+      </view>
+    </block>
+
+    <!-- 房源卡片列表 -->
+    <view
+      wx:for="{{houseList}}"
+      wx:key="id"
+      class="house-card"
+      data-id="{{item.id}}"
+      bindtap="onHouseItemTap"
+    >
+      <!-- 卡片头部：户型标签 + 发布日期 -->
+      <view class="card-header">
+        <view class="flex-row">
+          <view class="avatar-container">
+            <image 
+              src="{{item.publisherAvatar || '/assets/icons/default-avatar.png'}}"
+              class="publisher-avatar" 
+              mode="aspectFill" 
+            />
+          </view>
+          <text class="room-type-label">{{item.roomTypeText}}</text>
+          <text wx:if="{{item.houseTypeText}}" class="house-type-tag">{{item.houseTypeText}}</text>
+        </view>
+        <view class="card-date">
+          <text class="date-label">{{item.status === 'official' ? '发布时间' : '发布日期'}}</text>
+          <text class="date-value">{{item.publishDateText}}</text>
+        </view>
+      </view>
+
+      <!-- 房源图片（3张横排） -->
+      <view class="card-images">
+        <view
+          wx:for="{{item.displayImages}}"
+          wx:for-item="img"
+          wx:key="index"
+          class="card-image-wrap"
+          data-id="{{item.id}}"
+          catchtap="onPreviewImage"
+        >
+          <image src="{{img}}" mode="aspectFill" class="card-image" lazy-load="{{true}}" binderror="onImageError" data-index="{{index}}" data-item-id="{{item.id}}" />
+        </view>
+        <!-- 占位格（图片不足3张时） -->
+        <view wx:if="{{item.displayImages.length < 3}}" class="card-image-wrap placeholder">
+          <image src="/assets/icons/empty-house.png" mode="aspectFit" class="card-image-placeholder" />
+        </view>
+      </view>
+
+      <!-- 价格 + 标签 -->
+      <view class="card-price-row">
+        <text class="card-price">{{item.priceText}}</text>
+        <view wx:if="{{item.highlight_tag}}" class="tag tag-orange">·{{item.highlight_tag}}</view>
+        <view wx:if="{{item.is_official}}" class="tag tag-blue">官方代发</view>
+        <view wx:if="{{item.hasContractVerified}}" class="tag tag-green">合同已验证</view>
+        <view wx:if="{{item.hasVideoVerified}}" class="tag tag-green">房屋已验证</view>
+        <text class="card-remain">{{item.remainText}}</text>
+      </view>
+
+      <!-- 地址 -->
+      <view class="card-address">
+        <text>{{item.displayAddress}}</text>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view wx:if="{{loading && houseList.length > 0}}" class="load-more">
+      <text>加载中...</text>
+    </view>
+    <view wx:elif="{{!hasMore && houseList.length > 0}}" class="load-more">
+      <text>— 已加载全部房源 —</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{!loading && houseList.length === 0}}" class="empty-wrap">
+      <image src="/assets/icons/empty-house.png" mode="aspectFit" />
+      <text>暂无相关房源</text>
+      <text class="text-hint text-sm" style="margin-top:12rpx">换个搜索条件试试</text>
+    </view>
+
+
+
+    <view style="height: 160rpx;" />
+  </scroll-view>
+
+  <!-- 地图模式 -->
+  <view wx:if="{{viewMode === 'map' && !activeFilter}}" class="map-wrap" style="height: {{mapHeight}}px;">
+    <map
+      class="house-map"
+      style="width: 100%; height: {{mapHeight}}px;"
+      latitude="{{mapLatitude}}"
+      longitude="{{mapLongitude}}"
+      scale="{{mapScale}}"
+      markers="{{mapMarkers}}"
+      show-location
+      enable-zoom
+      enable-scroll
+      show-compass
+      enable-rotate
+      bindmarkertap="onMarkerTap"
+    ></map>
+    <!-- 地图空状态：覆盖在地图上方 -->
+    <view wx:if="{{mapMarkers.length === 0}}" class="map-empty" style="height: {{mapHeight}}px;">
+      <image src="/assets/icons/empty-house.png" mode="aspectFit" class="map-empty-icon" />
+      <text class="map-empty-text">暂无地图房源</text>
+      <text class="map-empty-tip">切换列表或调整筛选条件试试</text>
+    </view>
+  </view>
+  <!-- 转租鸭入口 -->
+  <view class="duck-fab" bindtap="onOpenAgent">
+    <image class="duck-fab-img" src="/assets/agent/portrait.jpg" mode="aspectFill" />
+    <text class="duck-fab-text">问鸭鸭</text>
+  </view>
+</view>

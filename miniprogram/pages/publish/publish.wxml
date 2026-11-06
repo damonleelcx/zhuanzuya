@@ -1,0 +1,445 @@
+<!-- pages/publish/publish.wxml - 发布房源页 -->
+<view class="publish-page">
+  <scroll-view scroll-y class="form-scroll">
+    
+    <!-- ===== 管理员状态提示 ===== -->
+    <view wx:if="{{isAdmin}}" class="admin-banner">
+      <image src="/assets/icons/shield.png" class="admin-icon" mode="aspectFit" />
+      <view class="admin-info">
+        <text class="admin-title">官方账号发布</text>
+        <text class="admin-desc">您发布的房源将自动标记为"官方代发"并立即上线</text>
+      </view>
+    </view>
+    
+    <!-- ===== 房源展示区（图片） ===== -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title required">房源展示</text>
+      </view>
+      <view class="image-upload-grid">
+        <!-- 已上传图片 -->
+        <view
+          wx:for="{{images}}"
+          wx:key="index"
+          class="upload-item"
+        >
+          <image src="{{item.url}}" mode="aspectFill" class="upload-image" data-index="{{index}}" bindtap="onPreviewImage" />
+          <view class="delete-btn" data-index="{{index}}" catchtap="onDeleteImage">
+            <image src="/assets/icons/close.png" mode="aspectFit" />
+          </view>
+          <view wx:if="{{index === 0}}" class="cover-badge">封面</view>
+        </view>
+        <!-- 已上传视频 -->
+        <view wx:if="{{video}}" class="upload-item video-item">
+          <video src="{{video.url}}" class="upload-video" bindtap="onPreviewVideo" />
+          <view class="delete-btn" catchtap="onDeleteVideo">
+            <image src="/assets/icons/close.png" mode="aspectFit" />
+          </view>
+          <view class="video-badge">视频</view>
+        </view>
+        <!-- 添加按钮区（居中） -->
+        <view class="upload-buttons-wrapper">
+          <view class="add-buttons-row">
+            <!-- 添加图片按钮 -->
+            <view wx:if="{{images.length < maxImages}}" class="upload-add" bindtap="onChooseImage">
+              <text class="add-icon photo-add-icon">🏠</text>
+              <text class="add-text">添加图片</text>
+              <text class="add-required">必填</text>
+            </view>
+            <!-- 添加视频按钮 -->
+            <view wx:if="{{!video}}" class="upload-add video-add" bindtap="onChooseVideo">
+              <text class="add-icon video-add-icon">▶</text>
+              <text class="add-text">添加视频</text>
+              <text class="add-optional">选填</text>
+            </view>
+          </view>
+          <!-- 提示文字 -->
+          <text class="upload-hint-text">图片{{images.length}}/{{maxImages}}（至少3张） 视频{{video ? '1' : '0'}}/1（30秒内）</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 必填信息 ===== -->
+    <view class="form-section">
+      <text class="section-title">基本信息</text>
+
+      <!-- 位置 -->
+      <view class="form-item" bindtap="onChooseLocation">
+        <text class="form-label required-dot">位置</text>
+        <view class="form-value-row">
+          <view class="{{locationName ? 'form-value' : 'form-placeholder'}}">
+            {{locationName || '请选择位置'}}
+          </view>
+          <image src="/assets/icons/arrow-right.png" class="arrow-icon" mode="aspectFit" />
+        </view>
+      </view>
+      <!-- 最近地铁站 -->
+      <view wx:if="{{nearestSubway}}" class="subway-hint">
+        <text class="subway-icon">🚇</text>
+        <text class="subway-text">{{nearestSubway}}</text>
+      </view>
+
+      <!-- 户型 -->
+      <view class="form-item" bindtap="onRoomTypeTap">
+        <text class="form-label required-dot">户型</text>
+        <view class="form-value-row">
+          <view class="{{roomTypeLabel ? 'form-value' : 'form-placeholder'}}">
+            {{roomTypeLabel || '请选择户型'}}
+          </view>
+          <image src="/assets/icons/arrow-right.png" class="arrow-icon" mode="aspectFit" />
+        </view>
+      </view>
+
+      <!-- 类型 -->
+      <view class="form-item" bindtap="onHouseTypeTap">
+        <text class="form-label required-dot">类型</text>
+        <view class="form-value-row">
+          <view class="{{houseTypeLabel ? 'form-value' : 'form-placeholder'}}">
+            {{houseTypeLabel || '请选择类型'}}
+          </view>
+          <image src="/assets/icons/arrow-right.png" class="arrow-icon" mode="aspectFit" />
+        </view>
+      </view>
+
+      <!-- 租金 -->
+      <view class="form-item">
+        <text class="form-label required-dot">租金</text>
+        <view class="form-value-row">
+          <input
+            class="form-input"
+            type="digit"
+            placeholder="请输入月租金"
+            placeholder-style="color:#bbb"
+            value="{{price}}"
+            bindinput="onPriceInput"
+          />
+          <text class="form-suffix">元/月</text>
+        </view>
+      </view>
+
+      <!-- 到期日期 -->
+      <picker mode="date" value="{{expiryDate}}" start="{{todayDate}}" end="2028-12-31" bindchange="onExpiryDateChange">
+        <view class="form-item">
+          <text class="form-label required-dot">到期日期</text>
+          <view class="form-value-row">
+            <view class="{{expiryDate ? 'form-value' : 'form-placeholder'}}">
+              {{expiryDate || '请选择到期日期'}}
+            </view>
+            <image src="/assets/icons/arrow-right.png" class="arrow-icon" mode="aspectFit" />
+          </view>
+        </view>
+      </picker>
+    </view>
+
+    <!-- ===== 选填信息 ===== -->
+    <view class="form-section">
+      <text class="section-title">补充信息（选填）</text>
+
+      <!-- 朝向 -->
+      <view class="form-item" bindtap="onOrientationTap">
+        <text class="form-label">朝向</text>
+        <view class="form-value-row">
+          <view class="{{orientation ? 'form-value' : 'form-placeholder'}}">
+            {{orientation || '请选择朝向'}}
+          </view>
+          <image src="/assets/icons/arrow-right.png" class="arrow-icon" mode="aspectFit" />
+        </view>
+      </view>
+
+      <!-- 楼层 -->
+      <view class="form-item">
+        <text class="form-label">楼层</text>
+        <input
+          class="form-input"
+          placeholder="如：7/18层"
+          placeholder-style="color:#bbb"
+          value="{{floor}}"
+          bindinput="onFloorInput"
+        />
+      </view>
+
+      <!-- 面积 -->
+      <view class="form-item">
+        <text class="form-label">面积</text>
+        <view class="form-value-row">
+          <input
+            class="form-input"
+            type="digit"
+            placeholder="请输入面积"
+            placeholder-style="color:#bbb"
+            value="{{area}}"
+            bindinput="onAreaInput"
+          />
+          <text class="form-suffix">㎡</text>
+        </view>
+      </view>
+
+      <!-- 阳台 -->
+      <view class="form-item">
+        <text class="form-label">阳台</text>
+        <view class="toggle-group">
+          <view class="toggle-option {{balcony === '有' ? 'active' : ''}}" bindtap="onBalconyTap" data-value="有">有</view>
+          <view class="toggle-option {{balcony === '无' ? 'active' : ''}}" bindtap="onBalconyTap" data-value="无">无</view>
+        </view>
+      </view>
+
+      <!-- 电梯 -->
+      <view class="form-item">
+        <text class="form-label">电梯</text>
+        <view class="toggle-group">
+          <view class="toggle-option {{elevator === '有' ? 'active' : ''}}" bindtap="onElevatorTap" data-value="有">有</view>
+          <view class="toggle-option {{elevator === '无' ? 'active' : ''}}" bindtap="onElevatorTap" data-value="无">无</view>
+        </view>
+      </view>
+
+      <!-- 宠物 -->
+      <view class="form-item">
+        <text class="form-label">宠物</text>
+        <view class="toggle-group">
+          <view class="toggle-option {{pet === '可养' ? 'active' : ''}}" bindtap="onPetTap" data-value="可养">可养</view>
+          <view class="toggle-option {{pet === '不可养' ? 'active' : ''}}" bindtap="onPetTap" data-value="不可养">不可养</view>
+        </view>
+      </view>
+    </view>
+
+
+    <!-- ===== 设施配套 ===== -->
+    <view class="form-section">
+      <text class="section-title">设施配套（点选）</text>
+      <view class="facility-groups">
+        <block wx:for="{{facilityGroups}}" wx:key="name" wx:for-item="group" wx:for-index="gidx">
+          <view class="facility-group {{gidx === facilityGroups.length - 1 ? 'last' : ''}}">
+            <text class="facility-group-name">{{group.name}}</text>
+            <view class="facility-grid">
+              <view 
+                wx:for="{{group.items}}" 
+                wx:key="value" 
+                wx:for-item="item"
+                class="facility-item {{item.selected ? 'active' : ''}}"
+                bindtap="onToggleFacility"
+                data-value="{{item.value}}"
+              >
+                <image wx:if="{{item.img}}" class="facility-icon-img" src="{{item.img}}" mode="aspectFit" />
+                <text wx:else class="facility-icon">{{item.icon}}</text>
+                <text class="facility-name">{{item.name}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- ===== 补充说明 ===== -->
+    <view class="form-section">
+      <text class="section-title required">补充说明</text>
+      <view class="form-item-textarea" style="margin-top: 20rpx;">
+        <textarea
+          class="form-textarea"
+          placeholder="配套设施、房源优势、优惠减免等补充说明（至少10个字）"
+          placeholder-style="color:#bbb"
+          value="{{notes}}"
+          bindinput="onNotesInput"
+          maxlength="200"
+          auto-height
+        />
+        <text class="notes-count">{{notes.length}}/200</text>
+      </view>
+    </view>
+
+    <!-- ===== 房源验真 ===== -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">房源验真（选填）</text>
+        <text class="section-hint animated">✨ 提升房源可信度，更快成交 ✨</text>
+      </view>
+
+      <!-- 房源验真上传（并排） -->
+      <view class="verification-row">
+        <!-- 合同关键页上传 -->
+        <view class="verification-item">
+          <text class="form-label-sub">上传合同关键页</text>
+          <view class="verification-upload-row">
+            <!-- 已选择的合同图片 -->
+            <view wx:for="{{contractImages}}" wx:key="index" class="verification-image-preview">
+              <image src="{{item}}" mode="aspectFill" class="verification-preview-img" bindtap="onPreviewContract" data-index="{{index}}" />
+              <view class="verification-delete" bindtap="onDeleteContract" data-index="{{index}}">×</view>
+            </view>
+            <!-- 添加按钮（最多3张） -->
+            <view wx:if="{{contractImages.length < 3}}" class="verification-upload-box" bindtap="onChooseContract">
+              <text class="upload-plus-icon">+</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 房源验证视频上传（随机数字） -->
+        <view class="verification-item">
+          <text class="form-label-sub verify-label">房源验证视频</text>
+          <view class="verification-upload-row">
+            <view wx:if="{{!verifyVideo}}" class="verification-upload-box video-box" bindtap="onChooseVerifyVideo">
+              <text class="upload-video-icon">▶</text>
+            </view>
+            <view wx:if="{{verifyVideo}}" class="verification-video-preview">
+              <video src="{{verifyVideo}}" class="verification-preview-video" show-play-btn show-fullscreen-btn />
+              <view class="verification-delete" bindtap="onDeleteVerifyVideo">✕</view>
+            </view>
+          </view>
+          <view wx:if="{{verifyVideo}}" class="verify-code-display">
+            <text class="verify-code-label">验证码</text>
+            <text class="verify-code-num">{{verifyCode}}</text>
+          </view>
+        </view>
+      </view>
+      <!-- 审核说明 -->
+      <text class="verification-note">审核通过后仅展示合同/视频已验证标签</text>
+    </view>
+
+    <!-- ===== 联系方式（至少填一个，加密存储） ===== -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title required">联系方式</text>
+        <text class="section-hint">手机号或微信号至少填一个</text>
+      </view>
+
+      <!-- 手机号输入 -->
+      <view class="form-item">
+        <text class="form-label">手机号</text>
+        <input
+          class="form-input"
+          placeholder="请输入手机号"
+          placeholder-style="color:#bbb"
+          type="number"
+          value="{{phoneNumber}}"
+          bindinput="onPhoneInput"
+          maxlength="11"
+        />
+      </view>
+
+      <!-- 微信号输入 -->
+      <view class="form-item">
+        <text class="form-label">微信号</text>
+        <input
+          class="form-input"
+          placeholder="请输入微信号"
+          placeholder-style="color:#bbb"
+          type="text"
+          value="{{wechatId}}"
+          bindinput="onWechatInput"
+          maxlength="30"
+        />
+      </view>
+
+      <view class="privacy-tip">
+        <image src="/assets/icons/shield.png" mode="aspectFit" class="shield-icon" />
+        <text>联系方式经加密处理，可通过解锁方式展示给意向租客</text>
+      </view>
+    </view>
+
+    <view style="height: 300rpx;" />
+  </scroll-view>
+
+  <!-- 底部提交按钮 -->
+  <view class="submit-bar">
+    <button
+      class="submit-btn {{submitting ? 'disabled' : ''}}"
+      bindtap="onSubmit"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+    >
+      {{submitting ? '发布中...' : '发布房源'}}
+    </button>
+    <text class="submit-tip">发布后进入审核，通过后自动上线</text>
+  </view>
+
+  <!-- 户型选择弹窗 -->
+  <view wx:if="{{showRoomTypePicker}}" class="picker-overlay" bindtap="closePicker">
+    <view class="picker-panel room-type-picker" catchtap="stopProp">
+      <view class="picker-title">选择户型</view>
+
+      <!-- 整租：滚动选择 室+厅+卫 -->
+      <view class="picker-section {{roomSelectMode === 'whole' ? 'section-active' : ''}}">
+        <view class="picker-section-title">整租</view>
+        <view class="room-picker-wrapper">
+          <picker-view
+            class="room-picker-view"
+            indicator-class="room-picker-indicator"
+            value="{{roomPickerValue}}"
+            bindchange="onRoomPickerChange"
+          >
+            <picker-view-column>
+              <view wx:for="{{roomOptions}}" wx:key="*this" class="room-picker-item">
+                {{item}}室
+              </view>
+            </picker-view-column>
+            <picker-view-column>
+              <view wx:for="{{hallOptions}}" wx:key="*this" class="room-picker-item">
+                {{item}}厅
+              </view>
+            </picker-view-column>
+            <picker-view-column>
+              <view wx:for="{{bathOptions}}" wx:key="*this" class="room-picker-item">
+                {{item}}卫
+              </view>
+            </picker-view-column>
+          </picker-view>
+          <!-- 当前选中预览 -->
+          <view class="room-picker-preview">
+            {{roomOptions[roomPickerValue[0]]}}室{{hallOptions[roomPickerValue[1]]}}厅{{bathOptions[roomPickerValue[2]]}}卫
+          </view>
+        </view>
+      </view>
+
+      <!-- 合租 -->
+      <view wx:for="{{roomTypeGroups}}" wx:key="group" class="picker-section {{roomSelectMode === 'sub' ? 'section-active' : ''}}">
+        <view class="picker-section-title">{{item.title}}</view>
+        <view class="picker-options">
+          <view
+            wx:for="{{item.items}}"
+            wx:for-item="name"
+            wx:for-index="idx"
+            wx:key="idx"
+            class="picker-option {{roomType === item.values[idx] ? 'active' : ''}}"
+            data-value="{{item.values[idx]}}"
+            data-label="{{item.title}}-{{name}}"
+            bindtap="onSelectRoomType"
+          >{{name}}</view>
+        </view>
+      </view>
+
+      <!-- 确定按钮 -->
+      <view class="room-config-confirm" bindtap="onConfirmRoomType">确定</view>
+    </view>
+  </view>
+
+  <!-- 房源类型选择弹窗 -->
+  <view wx:if="{{showHouseTypePicker}}" class="picker-overlay" bindtap="closePicker">
+    <view class="picker-panel" catchtap="stopProp">
+      <view class="picker-title">选择类型</view>
+      <view class="picker-options">
+        <view
+          wx:for="{{houseTypeOptions}}"
+          wx:key="value"
+          class="picker-option {{houseType === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          data-label="{{item.label}}"
+          bindtap="onSelectHouseType"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 朝向选择弹窗 -->
+  <view wx:if="{{showOrientationPicker}}" class="picker-overlay" bindtap="closePicker">
+    <view class="picker-panel" catchtap="stopProp">
+      <view class="picker-title">选择朝向</view>
+      <view class="picker-options-row">
+        <view
+          wx:for="{{orientationOptions}}"
+          wx:key="index"
+          class="picker-option-grid {{orientation === item ? 'active' : ''}}"
+          data-value="{{item}}"
+          bindtap="onSelectOrientation"
+        >{{item}}</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "name": "agent",
+  "version": "1.0.0",
+  "description": "转租鸭 AI 租房助手",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "2.6.3",
+    "@anthropic-ai/sdk": "^1.5.0"
+  }
+}

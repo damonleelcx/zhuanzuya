@@ -1,0 +1,106 @@
+<!-- pages/my-interest/my-interest.wxml - 我的意向（求租者视角） -->
+<view class="page-container">
+  <!-- 未登录状态 -->
+  <view wx:if="{{notLogin}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">请先登录</text>
+    <text class="empty-hint">登录后可查看您的意向记录</text>
+    <button class="btn-primary" style="margin-top: 30rpx; width: 300rpx;" bindtap="onGoLogin">去登录</button>
+  </view>
+
+  <view wx:elif="{{loading && list.length === 0}}" class="loading-wrap">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{list.length === 0}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">暂无意向记录</text>
+    <text class="empty-hint">进入房源详情页，点击"想要了解"即可</text>
+  </view>
+
+  <view wx:else class="list-wrap">
+    <view
+      wx:for="{{list}}"
+      wx:key="_id"
+      class="house-card {{item.isOffline ? 'offline' : ''}}"
+      data-id="{{item.houseId}}"
+      bindtap="onHouseTap"
+    >
+      <view class="card-cover-wrap">
+        <image
+          src="{{item.coverImage || '/assets/icons/empty-house.png'}}"
+          mode="aspectFill"
+          class="card-cover"
+          lazy-load
+        />
+        <view wx:if="{{item.isOffline}}" class="offline-mask"><text>已下架</text></view>
+      </view>
+
+      <view class="card-info">
+        <text class="card-title">{{item.title}}</text>
+        <text class="card-price">{{item.priceText}}<text class="unit"> 元/月</text></text>
+        <text class="card-location">{{item.cityText}}</text>
+        <view class="card-bottom">
+          <text class="card-time">意向时间：{{item.timeText}}</text>
+          <view wx:if="{{item.isOwnerViewed}}" class="status-badge viewed">
+            <text>房东已查看</text>
+          </view>
+          <view wx:else class="status-badge pending" bindtap="onShowUnlockModal">
+            <text>对方待查看，主动出击联系Ta吧</text>
+          </view>
+        </view>
+      </view>
+
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="card-arrow" />
+    </view>
+
+    <view wx:if="{{loading}}" class="load-more-tip"><text>加载中...</text></view>
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="load-more-tip"><text>— 没有更多了 —</text></view>
+  </view>
+</view>
+
+<!-- 解锁联系方式弹窗（支付功能关闭时不展示） -->
+<view class="unlock-modal-mask" wx:if="{{showUnlockModal && paymentEnabled}}" catchtap="onCloseUnlockModal">
+  <view class="unlock-modal" catchtap="stopPropagation">
+    <view class="modal-close" catchtap="onCloseUnlockModal">
+      <text class="close-icon">✕</text>
+    </view>
+    <view class="modal-header">
+      <text class="modal-title">解锁联系方式</text>
+    </view>
+    <!-- 微信支付 -->
+    <view class="unlock-option-card pay-card" bindtap="onWechatPay">
+      <view class="option-left">
+        <view class="option-icon-wrap pay-icon"><text class="option-icon-text">付</text></view>
+        <view class="option-info">
+          <text class="option-title">微信支付</text>
+          <text class="option-desc">单次解锁，¥3.00/次，立即查看联系方式</text>
+        </view>
+      </view>
+      <view class="option-right">
+        <text class="option-action pay-text">去支付</text>
+        <text class="option-arrow">›</text>
+      </view>
+    </view>
+    <!-- 使用解锁卡 -->
+    <view class="unlock-option-card purchase-card" bindtap="{{hasPurchasedPackage && remainingUnlocks > 0 ? 'onUseUnlockCard' : 'onBuyPackage'}}">
+      <view class="option-left">
+        <view class="option-icon-wrap buy-icon"><text class="option-icon-text">卡</text></view>
+        <view class="option-info">
+          <text class="option-title">使用解锁卡</text>
+          <text wx:if="{{hasPurchasedPackage && remainingUnlocks > 0}}" class="option-desc">剩余{{remainingUnlocks}}次解锁次数，消耗1次立即查看</text>
+          <text wx:elif="{{hasPurchasedPackage && remainingUnlocks <= 0}}" class="option-desc">次数已用完，可继续购买套餐</text>
+          <text wx:else class="option-desc">暂无次数，请先购买，套餐购买更划算</text>
+        </view>
+      </view>
+      <view class="option-right">
+        <text wx:if="{{hasPurchasedPackage && remainingUnlocks > 0}}" class="option-action purchase-text">去使用</text>
+        <text wx:else class="option-action purchase-text">去购买</text>
+        <text class="option-arrow">›</text>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <text class="footer-tip">解锁后可查看完整联系方式</text>
+    </view>
+  </view>
+</view>

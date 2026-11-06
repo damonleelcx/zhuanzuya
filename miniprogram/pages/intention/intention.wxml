@@ -1,0 +1,144 @@
+<!-- pages/intention/intention.wxml - 对我感兴趣（房东视角） -->
+<view class="intention-page">
+
+  <!-- 未登录状态 -->
+  <view wx:if="{{notLogin}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">请先登录</text>
+    <text class="empty-hint">登录后可查看谁对你的房源感兴趣</text>
+    <button class="btn-primary" style="margin-top: 30rpx; width: 300rpx;" bindtap="onGoLogin">去登录</button>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:elif="{{loading && list.length === 0}}" class="loading-wrap">
+    <text class="text-hint">加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{list.length === 0}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">暂无意向记录</text>
+    <text class="empty-hint">当有人对你发布的房源感兴趣时，会显示在这里</text>
+  </view>
+
+  <!-- 意向列表 -->
+  <view wx:else class="intention-list">
+    <view wx:for="{{list}}" wx:key="_id" class="intention-card">
+
+      <!-- 房源信息行（可跳转） -->
+      <view class="house-ref" data-id="{{item.houseId}}" bindtap="onHouseTap">
+        <image
+          src="{{item.houseCoverImage || '/assets/icons/empty-house.png'}}"
+          mode="aspectFill"
+          class="house-thumb"
+          lazy-load
+        />
+        <view class="house-brief">
+          <text class="house-title">{{item.houseTitle}}</text>
+          <text class="house-price">{{item.housePriceText}} <text class="unit">元/月</text></text>
+        </view>
+        <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="arrow-icon" />
+      </view>
+
+      <view class="divider" />
+
+      <!-- 意向者信息行 -->
+      <view class="seeker-row">
+        <!-- 头像 -->
+        <view class="seeker-avatar-wrap">
+          <image src="{{item.seekerAvatar || '/assets/icons/default-avatar.png'}}" mode="aspectFill" class="seeker-avatar" />
+          <view wx:if="{{item.isNewIntent && !item.isUnlocked}}" class="new-dot" />
+        </view>
+        <!-- 基础信息 -->
+        <view class="seeker-info">
+          <text class="seeker-name">{{item.seekerNickName}}</text>
+          <text class="seeker-time">{{item.timeText}} 表达意向</text>
+        </view>
+
+        <!-- 未解锁：显示解锁按钮 -->
+        <view wx:if="{{!item.isUnlocked}}" class="unlock-btn" data-id="{{item._id}}" data-index="{{index}}" bindtap="onUnlockTap">
+          <image src="/assets/icons/lock.png" mode="aspectFit" class="lock-icon" />
+          <text>{{paymentEnabled ? '解锁联系方式' : '查看联系方式'}}</text>
+        </view>
+
+        <!-- 已解锁：显示已解锁标识 + 联系方式 -->
+        <view wx:else class="unlocked-badge">
+          <text>已解锁</text>
+        </view>
+      </view>
+
+      <!-- 已解锁的联系方式（点击复制） -->
+      <view wx:if="{{item.isUnlocked}}" class="contact-revealed">
+        <view wx:if="{{item.contactInfo.phone}}" class="contact-item" data-text="{{item.contactInfo.phone}}" bindtap="onCopyContact">
+          <text class="contact-text">电话：{{item.contactInfo.phone}}</text>
+          <text class="copy-hint">复制</text>
+        </view>
+        <view wx:if="{{item.contactInfo.wechat}}" class="contact-item" data-text="{{item.contactInfo.wechat}}" bindtap="onCopyContact">
+          <text class="contact-text">微信：{{item.contactInfo.wechat}}</text>
+          <text class="copy-hint">复制</text>
+        </view>
+        <text wx:if="{{!item.contactInfo.phone && !item.contactInfo.wechat}}" class="no-contact">对方未留联系方式</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="load-more-tip"><text>加载中...</text></view>
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="load-more-tip"><text>— 没有更多了 —</text></view>
+  </view>
+</view>
+
+<!-- 解锁联系方式弹窗（支付功能关闭时不展示） -->
+<view class="unlock-modal-mask" wx:if="{{showUnlockModal && paymentEnabled}}" catchtap="onCloseUnlockModal">
+  <view class="unlock-modal" catchtap="stopPropagation">
+    <!-- 关闭按钮 -->
+    <view class="modal-close" catchtap="onCloseUnlockModal">
+      <text class="close-icon">✕</text>
+    </view>
+
+    <!-- 标题 -->
+    <view class="modal-header">
+      <text class="modal-title">解锁联系方式</text>
+    </view>
+
+    <!-- 选项1：微信支付（单次付费） -->
+    <view class="unlock-option-card pay-card" bindtap="onWechatPay">
+      <view class="option-left">
+        <view class="option-icon-wrap pay-icon">
+          <text class="option-icon-text">付</text>
+        </view>
+        <view class="option-info">
+          <text class="option-title">微信支付</text>
+          <text class="option-desc">单次解锁，¥3.00/次，立即查看联系方式</text>
+        </view>
+      </view>
+      <view class="option-right">
+        <text class="option-action pay-text">去支付</text>
+        <text class="option-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 选项2：使用解锁卡 -->
+    <view class="unlock-option-card purchase-card" bindtap="{{hasPurchasedPackage && remainingUnlocks > 0 ? 'onUseUnlockCard' : 'onBuyPackage'}}">
+      <view class="option-left">
+        <view class="option-icon-wrap buy-icon">
+          <text class="option-icon-text">卡</text>
+        </view>
+        <view class="option-info">
+          <text class="option-title">使用解锁卡</text>
+          <text wx:if="{{hasPurchasedPackage && remainingUnlocks > 0}}" class="option-desc">剩余{{remainingUnlocks}}次解锁次数，消耗1次立即查看</text>
+          <text wx:elif="{{hasPurchasedPackage && remainingUnlocks <= 0}}" class="option-desc">次数已用完，可继续购买套餐</text>
+          <text wx:else class="option-desc">暂无次数，请先购买，套餐购买更划算</text>
+        </view>
+      </view>
+      <view class="option-right">
+        <text wx:if="{{hasPurchasedPackage && remainingUnlocks > 0}}" class="option-action purchase-text">去使用</text>
+        <text wx:else class="option-action purchase-text">去购买</text>
+        <text class="option-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 底部说明 -->
+    <view class="modal-footer">
+      <text class="footer-tip">解锁后可查看完整联系方式</text>
+    </view>
+  </view>
+</view>

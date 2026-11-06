@@ -1,0 +1,9 @@
+{
+  "name": "create-index",
+  "version": "1.0.0",
+  "description": "创建数据库索引",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

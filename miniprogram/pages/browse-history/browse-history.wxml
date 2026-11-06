@@ -1,0 +1,58 @@
+<!-- pages/browse-history/browse-history.wxml -->
+<view class="page-container">
+  <!-- 未登录状态 -->
+  <view wx:if="{{notLogin}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">请先登录</text>
+    <text class="empty-hint">登录后可查看浏览记录</text>
+    <button class="btn-primary" style="margin-top: 30rpx; width: 300rpx;" bindtap="onGoLogin">去登录</button>
+  </view>
+
+  <view wx:elif="{{loading && list.length === 0}}" class="loading-wrap">
+    <text class="text-hint">加载中...</text>
+  </view>
+
+  <view wx:elif="{{list.length === 0}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-icon" />
+    <text class="empty-text">暂无浏览记录</text>
+    <text class="empty-hint">点进房源详情页才会记录哦</text>
+  </view>
+
+  <view wx:else class="list-wrap">
+    <view
+      wx:for="{{list}}"
+      wx:key="_id"
+      class="house-card {{item.isOffline ? 'offline' : ''}}"
+      data-id="{{item.houseId}}"
+      bindtap="onHouseTap"
+    >
+      <view class="card-cover-wrap">
+        <image
+          src="{{item.coverImage || '/assets/icons/empty-house.png'}}"
+          mode="aspectFill"
+          class="card-cover"
+          lazy-load
+        />
+        <view wx:if="{{item.isOffline}}" class="offline-mask">
+          <text>已下架</text>
+        </view>
+      </view>
+      <view class="card-info">
+        <text class="card-title">{{item.title || item.roomTypeText}}</text>
+        <text class="card-price">{{item.priceText}}<text class="unit"> 元/月</text></text>
+        <view class="card-meta">
+          <text class="card-location">{{item.cityText}}</text>
+          <text class="card-time">{{item.browseTimeText}}</text>
+        </view>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="card-arrow" />
+    </view>
+
+    <view wx:if="{{loading}}" class="load-more-tip">
+      <text>加载中...</text>
+    </view>
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="load-more-tip">
+      <text>— 没有更多了 —</text>
+    </view>
+  </view>
+</view>

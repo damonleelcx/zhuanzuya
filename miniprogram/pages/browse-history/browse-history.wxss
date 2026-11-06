@@ -1,0 +1,44 @@
+/* pages/browse-history/browse-history.wxss */
+.page-container { background: var(--bg); min-height: 100vh; padding: 20rpx; }
+
+/* 加载/空状态 */
+.loading-wrap { text-align: center; padding: 120rpx 40rpx; color: #999; font-size: 28rpx; }
+.empty-wrap { display: flex; flex-direction: column; align-items: center; padding: 120rpx 40rpx; }
+.empty-icon { width: 180rpx; height: 180rpx; margin-bottom: 24rpx; }
+.empty-text { font-size: 30rpx; color: #666; margin-bottom: 12rpx; }
+.empty-hint { font-size: 24rpx; color: #999; }
+
+/* 列表 */
+.list-wrap { }
+.house-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+  overflow: hidden;
+}
+.house-card.offline { opacity: 0.6; }
+
+.card-cover-wrap { position: relative; flex-shrink: 0; width: 160rpx; height: 120rpx; border-radius: 12rpx; overflow: hidden; margin-right: 20rpx; }
+.card-cover { width: 100%; height: 100%; }
+.offline-mask {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+}
+.offline-mask text { color: #fff; font-size: 22rpx; }
+
+.card-info { flex: 1; min-width: 0; }
+.card-title { font-size: 28rpx; font-weight: 600; color: #1a1a1a; display: block; margin-bottom: 8rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-price { font-size: 28rpx; color: #FF4444; font-weight: 600; display: block; margin-bottom: 8rpx; }
+.card-price .unit { font-size: 22rpx; font-weight: 400; color: #999; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; }
+.card-location { font-size: 22rpx; color: #999; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-time { font-size: 22rpx; color: #bbb; flex-shrink: 0; margin-left: 12rpx; }
+
+.card-arrow { width: 28rpx; height: 28rpx; flex-shrink: 0; margin-left: 12rpx; }
+
+.load-more-tip { text-align: center; padding: 32rpx; color: #bbb; font-size: 24rpx; }

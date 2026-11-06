@@ -1,0 +1,63 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/detail/detail",
+    "pages/publish/publish",
+    "pages/login/login",
+    "pages/mine/mine",
+    "pages/unlock/unlock",
+    "pages/my-publish/my-publish",
+    "pages/my-favorite/my-favorite",
+    "pages/my-interest/my-interest",
+    "pages/my-unlocked/my-unlocked",
+    "pages/browse-history/browse-history",
+    "pages/intention/intention",
+    "pages/agreement/agreement",
+    "pages/privacy/privacy",
+    "pages/admin/admin",
+    "pages/agent/agent",
+    "pages/admin-agent/admin-agent",
+    "pages/publish-success/publish-success"
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#999999",
+    "selectedColor": "#5B5BF8",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "找房源",
+        "iconPath": "assets/icons/home.png",
+        "selectedIconPath": "assets/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/icons/mine.png",
+        "selectedIconPath": "assets/icons/mine-active.png"
+      }
+    ]
+  },
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f5f5",
+    "resizable": true
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "获取位置信息用于发布房源"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation",
+    "getLocation"
+  ],
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": false
+}

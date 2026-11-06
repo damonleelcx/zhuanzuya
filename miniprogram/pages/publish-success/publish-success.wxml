@@ -1,0 +1,43 @@
+<view class="success-page">
+  <!-- 审核中图标 -->
+  <view class="success-icon-wrap">
+    <view class="success-icon">
+      <view class="success-check"></view>
+    </view>
+  </view>
+
+  <!-- 标题 -->
+  <text class="success-title">已提交，正在审核</text>
+  <text class="success-subtitle">房源信息已成功提交，请耐心等待审核</text>
+
+  <!-- 说明 -->
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-icon">📋</text>
+      <view class="info-content">
+        <text class="info-title">审核中</text>
+        <text class="info-desc">工作人员将在24小时内完成审核，审核通过后房源将自动上架展示</text>
+      </view>
+    </view>
+    <view class="info-row">
+      <text class="info-icon">📱</text>
+      <view class="info-content">
+        <text class="info-title">查看进度</text>
+        <text class="info-desc">可在「我的 → 我的发布」中查看房源审核状态</text>
+      </view>
+    </view>
+    <view class="info-row">
+      <text class="info-icon">✏️</text>
+      <view class="info-content">
+        <text class="info-title">修改信息</text>
+        <text class="info-desc">如需修改已发布的信息，可在「我的发布」中编辑</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="btn-group">
+    <button class="btn-primary" bindtap="onGoHome">回到首页</button>
+    <button class="btn-secondary" bindtap="onGoMyPublish">查看我的发布</button>
+  </view>
+</view>

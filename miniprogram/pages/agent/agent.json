@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "转租鸭",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f6f6f9",
+  "disableScroll": true,
+  "usingComponents": {}
+}

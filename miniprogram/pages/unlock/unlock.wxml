@@ -1,0 +1,87 @@
+<!-- pages/unlock/unlock.wxml - 购买解锁卡页面 -->
+<view class="unlock-page">
+  <!-- 当前余额卡片 -->
+  <view class="balance-card" wx:if="{{unlockBalance > 0}}">
+    <view class="balance-info">
+      <text class="balance-label">当前剩余解锁次数</text>
+      <view class="balance-num-row">
+        <text class="balance-num">{{unlockBalance}}</text>
+        <text class="balance-unit">次</text>
+      </view>
+    </view>
+    <view class="balance-tip-text">每次解锁可查看一个房源的完整联系方式</view>
+  </view>
+
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">购买解锁卡</text>
+    <text class="page-desc">购买解锁卡，查看联系方式</text>
+  </view>
+
+  <!-- 套餐列表 -->
+  <view wx:if="{{packages.length > 0}}" class="packages-section">
+    <text class="section-title">选择解锁卡套餐</text>
+    <view class="products-list">
+      <view
+        wx:for="{{packages}}"
+        wx:key="id"
+        class="product-card {{item.selected ? 'selected' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectProduct"
+      >
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-count">{{item.description}}</text>
+        </view>
+        <view class="product-price-col">
+          <view wx:if="{{item.tag}}" class="product-tag">{{item.tag}}</view>
+          <text class="product-price">¥{{item.price}}</text>
+        </view>
+        <view class="product-select-dot {{item.selected ? 'active' : ''}}"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:elif="{{!loadError}}" class="loading-wrap">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 加载失败 -->
+  <view wx:else class="loading-wrap">
+    <text>加载失败，请返回重试</text>
+  </view>
+
+  <!-- 底部占位 -->
+  <view style="height: 180rpx;" />
+
+  <!-- 购买按钮 -->
+  <view class="purchase-bar">
+    <button
+      class="purchase-btn"
+      bindtap="onPurchase"
+      loading="{{purchasing}}"
+      disabled="{{purchasing || !selectedPackage}}"
+    >
+      {{purchasing ? '支付中...' : '立即购买'}}
+    </button>
+  </view>
+
+  <!-- 购买确认弹窗 -->
+  <view class="confirm-modal-mask" wx:if="{{showConfirmModal}}" catchtap="onCloseConfirmModal">
+    <view class="confirm-modal" catchtap="stopPropagation">
+      <view class="confirm-title">确认购买</view>
+      <view class="confirm-body">
+        <text class="confirm-text">确定购买{{selectedPackage.name}}（{{selectedPackage.description}}）？</text>
+        <view class="confirm-price-row">
+          <text class="confirm-price-label">支付金额</text>
+          <text class="confirm-price-value">¥{{selectedPackage.price}}</text>
+        </view>
+      </view>
+      <view class="confirm-buttons">
+        <view class="confirm-btn cancel" catchtap="onCloseConfirmModal">取消</view>
+        <view class="confirm-btn confirm" catchtap="onConfirmPurchase">确认购买</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,262 @@
+<!-- pages/mine/mine.wxml - 我的页面（对标P3 UI图） -->
+<view class="mine-page">
+
+  <!-- ===== 用户信息头部 ===== -->
+  <view class="user-header">
+    <view wx:if="{{isLogin}}" class="user-info-row">
+      <!-- 头像（button + bindtap 触发 chooseImage） -->
+      <button class="avatar-btn" bindtap="onChooseAvatarTap">
+        <view class="avatar-wrap">
+          <image
+            src="{{userInfo.avatarUrl || '/assets/icons/default-avatar.png'}}"
+            mode="aspectFill"
+            class="avatar"
+          />
+        </view>
+        <view class="avatar-edit-badge">
+          <text class="avatar-edit-icon">+</text>
+        </view>
+      </button>
+      <!-- 昵称 + 标签（点击编辑昵称） -->
+      <view class="user-meta" bindtap="onEditNickName">
+        <view class="user-name-row">
+          <text class="user-name">{{userInfo.nickName || '用户'}}</text>
+          <text class="edit-hint">修改</text>
+        </view>
+        <view class="contact-preview-row" catchtap="onEditContactTap">
+          <text class="contact-preview-text">{{contactInfoSaved ? contactInfoPreview : '设置联系方式'}}</text>
+          <view class="contact-preview-icon">
+            <text class="contact-icon-text">✎</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未登录状态 -->
+    <view wx:else class="not-login-row" bindtap="onLoginTap">
+      <view class="avatar-wrap">
+        <image src="/assets/icons/default-avatar.png" mode="aspectFill" class="avatar" />
+      </view>
+      <view class="user-meta">
+        <text class="user-name">点击登录</text>
+        <text class="user-subtitle">登录后查看完整功能</text>
+      </view>
+      <image src="/assets/icons/arrow-right.png" class="login-arrow" mode="aspectFit" />
+    </view>
+  </view>
+
+  <!-- ===== 转租者数据统计卡片（第一行） ===== -->
+  <view class="stats-card">
+    <view class="stats-item" bindtap="onMyPublishTap">
+      <view class="stats-num-container">
+        <text class="stats-num">{{stats.myPublish}}</text>
+        <block wx:if="{{statsIncrement.myPublish > 0}}">
+          <view class="increment-badge">+{{statsIncrement.myPublish}}</view>
+        </block>
+      </view>
+      <text class="stats-label">我的发布</text>
+    </view>
+    <view class="stats-divider"></view>
+    <view class="stats-item" bindtap="onInterestedInMeTap">
+      <view class="stats-num-container">
+        <text class="stats-num highlight-orange">{{stats.interestedInMe}}</text>
+        <block wx:if="{{statsIncrement.interestedInMe > 0}}">
+          <view class="increment-badge">+{{statsIncrement.interestedInMe}}</view>
+        </block>
+      </view>
+      <text class="stats-label">对我感兴趣</text>
+    </view>
+    <view class="stats-divider"></view>
+    <view class="stats-item" bindtap="onUnlockedTap">
+      <text class="stats-num">{{stats.unlocked}}</text>
+      <text class="stats-label">我已解锁</text>
+    </view>
+  </view>
+
+  <!-- ===== 求租者数据统计卡片（第二行） ===== -->
+  <view class="stats-card" style="margin-top: 0;">
+    <view class="stats-item" bindtap="onBrowseHistoryTap">
+      <text class="stats-num">{{stats.browseHistory}}</text>
+      <text class="stats-label">浏览记录</text>
+    </view>
+    <view class="stats-divider"></view>
+    <view class="stats-item" bindtap="onMyFavoriteTap">
+      <text class="stats-num highlight-primary">{{stats.myFavorite}}</text>
+      <text class="stats-label">我的收藏</text>
+    </view>
+    <view class="stats-divider"></view>
+    <view class="stats-item" bindtap="onMyIntentionTap">
+      <text class="stats-num">{{stats.myIntention}}</text>
+      <text class="stats-label">我的意向</text>
+    </view>
+  </view>
+
+  <!-- ===== 解锁次数余额（支付功能关闭时隐藏） ===== -->
+  <view wx:if="{{paymentEnabled && isLogin && unlockBalance >= 0}}" class="unlock-balance-card" bindtap="onBuyUnlockTap">
+    <view class="unlock-left">
+      <image src="/assets/icons/unlock.png" mode="aspectFit" class="unlock-icon" />
+      <view>
+        <text class="unlock-title">解锁次数</text>
+        <text class="unlock-sub">用于查看完整联系方式</text>
+      </view>
+    </view>
+    <view class="unlock-right">
+      <text class="unlock-count">{{unlockBalance}} 次</text>
+      <view class="buy-btn">购买</view>
+    </view>
+  </view>
+
+  <!-- ===== 功能菜单列表 ===== -->
+  <view class="menu-list">
+    <!-- 联系客服 -->
+    <view class="menu-item" bindtap="onContactService">
+      <view class="menu-item-left">
+        <image src="/assets/icons/service.png" mode="aspectFit" class="menu-icon" />
+        <text class="menu-text">联系客服</text>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="menu-arrow" />
+    </view>
+
+    <!-- 用户协议 -->
+    <view class="menu-item" bindtap="onAgreementTap">
+      <view class="menu-item-left">
+        <image src="/assets/icons/agreement.png" mode="aspectFit" class="menu-icon" />
+        <text class="menu-text">用户协议</text>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="menu-arrow" />
+    </view>
+
+    <!-- 隐私政策 -->
+    <view class="menu-item" bindtap="onPrivacyTap">
+      <view class="menu-item-left">
+        <image src="/assets/icons/privacy.png" mode="aspectFit" class="menu-icon" />
+        <text class="menu-text">隐私政策</text>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="menu-arrow" />
+    </view>
+
+    <view class="menu-item" bindtap="onAgentTap">
+      <view class="menu-item-left">
+        <image src="/assets/agent/duck.jpg" mode="aspectFill" class="menu-icon" style="border-radius:50%" />
+        <text class="menu-text">转租鸭 AI 助手</text>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="menu-arrow" />
+    </view>
+    <view wx:if="{{isAdmin}}" class="menu-item admin-menu-item" bindtap="onAgentAdminTap">
+      <view class="menu-item-left">
+        <image src="/assets/icons/shield.png" mode="aspectFit" class="menu-icon" />
+        <text class="menu-text">代理运行情况</text>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="menu-arrow" />
+    </view>
+
+    <!-- 管理员后台（仅管理员可见） -->
+    <view wx:if="{{isAdmin}}" class="menu-item admin-menu-item" bindtap="onAdminTap">
+      <view class="menu-item-left">
+        <image src="/assets/icons/shield.png" mode="aspectFit" class="menu-icon" />
+        <text class="menu-text">管理员后台</text>
+      </view>
+      <image src="/assets/icons/arrow-right-gray.png" mode="aspectFit" class="menu-arrow" />
+    </view>
+  </view>
+
+  <!-- ===== 退出登录按钮 ===== -->
+  <view wx:if="{{isLogin}}" class="logout-btn-wrap">
+    <button class="logout-btn" bindtap="onLogoutTap">退出登录</button>
+  </view>
+
+  <view style="height: 80rpx;" />
+</view>
+
+<!-- ===== 昵称编辑弹窗 ===== -->
+<view wx:if="{{showNickNameModal}}" class="modal-mask" bindtap="onNickNameModalClose">
+  <view class="modal-content" catchtap="stopPropagation">
+    <text class="modal-title">修改昵称</text>
+    <input
+      type="nickname"
+      class="modal-input"
+      placeholder="请输入新昵称"
+      value="{{editNickName}}"
+      maxlength="24"
+      bindinput="onEditNickNameInput"
+      bindblur="onEditNickNameBlur"
+      focus="{{showNickNameModal}}"
+    />
+    <text class="nickname-count {{editNickName.length >= 24 ? 'limit' : ''}}">{{editNickName.length}}/24</text>
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="onNickNameModalClose">取消</view>
+      <view class="modal-btn confirm" bindtap="onNickNameConfirm">确定</view>
+    </view>
+  </view>
+</view>
+
+<!-- ===== 联系方式编辑弹窗 ===== -->
+<view wx:if="{{showContactModal}}" class="modal-mask" bindtap="onContactModalClose">
+  <view class="modal-content" catchtap="stopPropagation">
+    <text class="modal-title">设置联系方式</text>
+    <text class="contact-modal-desc">设置后，表达意向时将自动填入，方便快捷</text>
+
+    <view class="contact-field">
+      <text class="contact-label">手机号</text>
+      <input
+        class="modal-input"
+        type="number"
+        placeholder="请输入手机号（选填）"
+        maxlength="11"
+        value="{{editContactPhone}}"
+        bindinput="onEditContactPhoneInput"
+      />
+    </view>
+
+    <view class="contact-field">
+      <text class="contact-label">微信号</text>
+      <input
+        class="modal-input"
+        placeholder="请输入微信号（选填）"
+        maxlength="30"
+        value="{{editContactWechat}}"
+        bindinput="onEditContactWechatInput"
+      />
+    </view>
+
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="onContactModalClose">取消</view>
+      <view class="modal-btn confirm" bindtap="onContactSave">保存</view>
+    </view>
+  </view>
+</view>
+
+<!-- ===== 联系客服弹窗 ===== -->
+<view wx:if="{{showServiceModal}}" class="modal-mask" bindtap="onCloseServiceModal">
+  <view class="modal-content service-modal" catchtap="stopPropagation">
+    <view class="service-modal-close" catchtap="onCloseServiceModal">
+      <text class="close-icon-text">×</text>
+    </view>
+    <text class="modal-title">联系客服</text>
+    <text class="service-subtitle">如有问题，欢迎通过以下方式联系我们</text>
+
+    <view class="service-item" hover-class="service-item-hover" bindtap="onCopyWechat">
+      <view class="service-icon-box wechat-bg">
+        <text class="service-icon-text">微</text>
+      </view>
+      <view class="service-info">
+        <text class="service-label">微信号</text>
+        <text class="service-value">alex_gogoup</text>
+      </view>
+      <view class="service-copy-btn">复制</view>
+    </view>
+
+    <view class="service-item" hover-class="service-item-hover" bindtap="onCopyEmail">
+      <view class="service-icon-box email-bg">
+        <text class="service-icon-text">邮</text>
+      </view>
+      <view class="service-info">
+        <text class="service-label">邮箱</text>
+        <text class="service-value">996441137@qq.com</text>
+      </view>
+      <view class="service-copy-btn">复制</view>
+    </view>
+
+    <text class="service-tip">工作时间：周一至周日 9:00-22:00</text>
+  </view>
+</view>

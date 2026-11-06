@@ -1,0 +1,69 @@
+<!-- pages/login/login.wxml - 登录页 -->
+<view class="login-page">
+  <view class="login-content">
+    <!-- Logo区 -->
+    <view class="logo-area">
+      <image src="/assets/icons/logo.png" mode="aspectFit" class="logo" />
+      <text class="app-name">转租鸭</text>
+      <text class="app-slogan">转租更快，找房更简单</text>
+    </view>
+
+    <!-- 头像选择区 -->
+    <view class="avatar-section">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image
+          src="{{avatarUrl || '/assets/icons/default-avatar.png'}}"
+          mode="aspectFill"
+          class="avatar-preview {{avatarUrl ? '' : 'avatar-empty'}}"
+        />
+        <view class="avatar-edit-badge">
+          <text class="avatar-edit-icon">+</text>
+        </view>
+      </button>
+      <text class="avatar-hint">头像</text>
+    </view>
+
+    <!-- 昵称输入区 -->
+    <view class="nickname-section">
+      <input
+        type="nickname"
+        class="nickname-input {{nickName ? '' : 'input-empty'}}"
+        placeholder="昵称"
+        placeholder-class="nickname-input-placeholder"
+        value="{{nickName}}"
+        maxlength="24"
+        bindinput="onNickNameInput"
+        bindblur="onNickNameBlur"
+      />
+      <text class="nickname-count {{nickName.length >= 24 ? 'limit' : ''}}">{{nickName.length}}/24</text>
+    </view>
+
+    <!-- 隐私协议勾选 -->
+    <view class="agreement-check">
+      <view class="checkbox-wrap" bindtap="onToggleAgreement">
+        <view class="checkbox {{agreed ? 'checked' : ''}}">
+          <text wx:if="{{agreed}}" class="check-icon">✓</text>
+        </view>
+      </view>
+      <view class="agreement-text">
+        <text>我已阅读并同意</text>
+        <text class="link" catchtap="onAgreementTap">《用户协议》</text>
+        <text>和</text>
+        <text class="link" catchtap="onPrivacyTap">《隐私政策》</text>
+      </view>
+    </view>
+
+    <!-- 登录按钮区 -->
+    <view class="login-actions">
+      <button
+        class="wx-login-btn {{loading ? 'loading' : ''}}"
+        loading="{{loading}}"
+        bindtap="onLogin"
+        disabled="{{loading || !agreed}}"
+      >
+        <image wx:if="{{!loading}}" src="/assets/icons/wechat-white.png" mode="aspectFit" class="wx-icon" />
+        <text>{{loading ? '登录中...' : '登录'}}</text>
+      </button>
+    </view>
+  </view>
+</view>

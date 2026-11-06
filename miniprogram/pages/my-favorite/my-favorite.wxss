@@ -1,0 +1,173 @@
+/* pages/my-favorite/my-favorite.wxss */
+.page-container { background: var(--bg); min-height: 100vh; padding: 20rpx; }
+
+.loading-wrap { text-align: center; padding: 120rpx 40rpx; color: #999; font-size: 28rpx; }
+.empty-wrap { display: flex; flex-direction: column; align-items: center; padding: 120rpx 40rpx; }
+.empty-icon { width: 180rpx; height: 180rpx; margin-bottom: 24rpx; }
+.empty-text { font-size: 30rpx; color: #666; margin-bottom: 12rpx; }
+.empty-hint { font-size: 24rpx; color: #999; }
+
+/* 外层包裹：卡片 + 引导语 */
+.house-item-wrap {
+  margin-bottom: 20rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+}
+
+.house-card {
+  background: #fff;
+  border-radius: 20rpx 20rpx 0 0;
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+}
+.house-card.offline { opacity: 0.6; }
+
+.card-cover-wrap { position: relative; flex-shrink: 0; width: 160rpx; height: 120rpx; border-radius: 12rpx; overflow: hidden; margin-right: 20rpx; }
+.card-cover { width: 100%; height: 100%; }
+.offline-mask { position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; }
+.offline-mask text { color:#fff; font-size:22rpx; }
+
+.card-info { flex: 1; min-width: 0; }
+.card-title { font-size: 28rpx; font-weight: 600; color: #1a1a1a; display: block; margin-bottom: 8rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-tags { margin-bottom: 6rpx; }
+.tag { font-size: 20rpx; color: #5B5BF8; background: #EEF0FF; padding: 4rpx 12rpx; border-radius: 6rpx; margin-right: 8rpx; }
+.card-price { font-size: 28rpx; color: #FF4444; font-weight: 600; display: block; margin-bottom: 8rpx; }
+.card-price .unit { font-size: 22rpx; font-weight: 400; color: #999; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; }
+.card-location { font-size: 22rpx; color: #999; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-remain { font-size: 22rpx; color: #bbb; flex-shrink: 0; margin-left: 12rpx; }
+
+.unfav-btn { width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.heart-icon { width: 44rpx; height: 44rpx; transform: rotate(180deg); }
+
+/* 引导表达意向 - 紧贴卡片底部 */
+.interest-guide {
+  margin-top: -1rpx;
+  padding: 14rpx 20rpx;
+  background: linear-gradient(135deg, #EDEDFF, #F8F7FF);
+  border-top: 1rpx solid rgba(91, 91, 248, 0.08);
+  border-radius: 0 0 20rpx 20rpx;
+  font-size: 24rpx;
+  color: #5B5BF8;
+  font-weight: 500;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+/* 解锁弹窗遮罩 */
+.unlock-modal-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 解锁弹窗 */
+.unlock-modal {
+  width: 640rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx 36rpx;
+  position: relative;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.unlock-modal-close {
+  position: absolute;
+  top: 16rpx;
+  right: 24rpx;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.close-icon { font-size: 36rpx; color: #bbb; }
+
+.unlock-modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  margin-bottom: 28rpx;
+}
+
+/* 选项卡 */
+.unlock-option-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  transition: all 0.15s;
+}
+.unlock-option-card-hover { opacity: 0.85; transform: scale(0.98); }
+
+.unlock-option-card.wechat-card {
+  background: linear-gradient(135deg, #EEFBF3, #F0FFF7);
+  border: 1rpx solid rgba(16, 185, 129, 0.2);
+}
+.unlock-option-card.card-package {
+  background: linear-gradient(135deg, #EDEDFF, #F8F7FF);
+  border: 1rpx solid rgba(91, 91, 248, 0.2);
+}
+
+.option-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+
+.option-icon-box {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+  flex-shrink: 0;
+}
+.option-icon-box.wechat { background: linear-gradient(135deg, #22C55E, #16A34A); }
+.option-icon-box.purple { background: linear-gradient(135deg, #5B5BF8, #8B5CF6); }
+
+.option-text { flex: 1; min-width: 0; }
+.option-name { font-size: 28rpx; font-weight: 600; color: #333; display: block; }
+.option-desc { font-size: 22rpx; color: #999; display: block; margin-top: 4rpx; }
+
+.option-action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 10rpx 20rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+.option-action.wechat-action { background: linear-gradient(135deg, #22C55E, #16A34A); color: #fff; }
+.option-action.purple-action { background: linear-gradient(135deg, #5B5BF8, #8B5CF6); color: #fff; }
+
+.action-arrow { margin-left: 4rpx; font-size: 28rpx; }
+
+/* 底部提示 */
+.unlock-tips {
+  font-size: 20rpx;
+  color: #bbb;
+  text-align: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.interest-guide-hover {
+  opacity: 0.7;
+  transform: scale(0.98);
+}
+
+.load-more-tip { text-align: center; padding: 32rpx; color: #bbb; font-size: 24rpx; }

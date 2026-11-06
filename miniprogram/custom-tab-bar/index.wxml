@@ -1,0 +1,53 @@
+<!-- custom-tab-bar/index.wxml -->
+<view class="tab-bar">
+  <!-- 找房源 -->
+  <view class="tab-item {{active === 0 ? 'active' : ''}}" data-tab="home" bindtap="onTabTap">
+    <image class="tab-icon" src="{{active === 0 ? '/assets/icons/home-active.png' : '/assets/icons/home.png'}}" mode="aspectFit" />
+    <text class="tab-text">找房源</text>
+  </view>
+
+  <!-- 发布（中间凸起按钮） -->
+  <view class="tab-item publish-tab" data-tab="publish" bindtap="onTabTap">
+    <view class="publish-circle">
+      <view class="publish-plus-h"></view>
+      <view class="publish-plus-v"></view>
+    </view>
+    <text class="tab-text publish-text">发布</text>
+  </view>
+
+  <!-- 我的 -->
+  <view class="tab-item {{active === 1 ? 'active' : ''}}" data-tab="mine" bindtap="onTabTap">
+    <image class="tab-icon" src="{{active === 1 ? '/assets/icons/mine-active.png' : '/assets/icons/mine.png'}}" mode="aspectFit" />
+    <text class="tab-text">我的</text>
+  </view>
+</view>
+
+<!-- 发布弹出菜单 -->
+<view wx:if="{{showSheet}}" class="sheet-mask {{sheetAnim ? 'show' : ''}}" bindtap="onMaskTap" catchtouchmove="stopPropagation">
+  <view class="sheet-panel {{sheetAnim ? 'slide-up' : ''}}" catchtap="stopPropagation">
+    <view class="sheet-item" hover-class="sheet-item-hover" bindtap="onNewPublish">
+      <view class="sheet-item-icon new-icon">
+        <text class="sheet-icon-text">+</text>
+      </view>
+      <text class="sheet-item-text">新建发布</text>
+    </view>
+    <view class="sheet-divider"></view>
+    <view class="sheet-item" hover-class="sheet-item-hover" bindtap="onDuckPublish">
+      <view class="sheet-item-icon new-icon">
+        <image src="/assets/agent/happy.jpg" mode="aspectFill" style="width:100%;height:100%;border-radius:50%" />
+      </view>
+      <text class="sheet-item-text">要退租？让鸭鸭帮我转租</text>
+    </view>
+    <view class="sheet-divider"></view>
+    <view class="sheet-item" hover-class="sheet-item-hover" bindtap="onManagePublish">
+      <view class="sheet-item-icon manage-icon">
+        <text class="sheet-icon-text">≡</text>
+      </view>
+      <text class="sheet-item-text">管理发布</text>
+    </view>
+    <view class="sheet-cancel-gap"></view>
+    <view class="sheet-cancel" hover-class="sheet-item-hover" bindtap="onCancel">
+      <text>取消</text>
+    </view>
+  </view>
+</view>

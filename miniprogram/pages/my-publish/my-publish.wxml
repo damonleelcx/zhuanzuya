@@ -1,0 +1,133 @@
+<!-- pages/my-publish/my-publish.wxml -->
+<view class="page-bg">
+
+  <!-- 顶部标题 -->
+  <view class="page-header">
+    <text class="page-title">我的发布</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <view class="loading-dot"></view>
+    <text class="text-hint">加载中...</text>
+  </view>
+
+  <!-- 未登录 -->
+  <view wx:elif="{{notLogin}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-img" />
+    <text class="empty-text">请先登录，查看你发布的房源</text>
+    <button class="btn-primary" bindtap="onGoLogin">去登录</button>
+  </view>
+
+  <!-- 空列表 -->
+  <view wx:elif="{{list.length === 0}}" class="empty-wrap">
+    <image src="/assets/icons/empty-house.png" mode="aspectFit" class="empty-img" />
+    <text class="empty-text">还没有发布过房源</text>
+    <button class="btn-primary" bindtap="onPublish">发布房源</button>
+  </view>
+
+  <!-- 房源列表 -->
+  <view wx:else class="list">
+    <view wx:for="{{list}}" wx:key="_id" class="card">
+
+      <!-- 封面图 -->
+      <view class="card-cover-wrap" data-id="{{item._id}}" bindtap="onHouseTap">
+        <image
+          wx:if="{{item.coverImage}}"
+          src="{{item.coverImage}}"
+          mode="aspectFill"
+          class="card-cover"
+          lazy-load="true"
+        />
+        <view wx:else class="card-cover-placeholder">
+          <text>暂无图片</text>
+        </view>
+      </view>
+
+      <!-- 房源信息 -->
+      <view class="card-body" data-id="{{item._id}}" bindtap="onHouseTap">
+        <!-- 房源标题和状态在同一行 -->
+        <view class="card-header">
+          <view class="card-title">{{item.title || '未命名房源'}}</view>
+          <!-- 状态标签 -->
+          <view class="status-tag status-{{item.status}}">{{item.statusLabel}}</view>
+        </view>
+        <view class="card-meta">
+          <text>{{item.city || '未知城市'}} {{item.district ? '· ' + item.district : ''}}</text>
+          <text class="dot">·</text>
+          <text>{{item.roomTypeText}}</text>
+        </view>
+        <view class="card-footer">
+          <text class="card-price">{{item.priceText}}</text>
+          <text class="card-remain">剩余 {{item.remainText}}</text>
+        </view>
+        <!-- 拒绝原因 -->
+        <view wx:if="{{item.status === 'rejected' && item.rejectReason}}" class="reject-reason">
+          <text class="reject-icon">⚠️</text>
+          <text>拒绝原因：{{item.rejectReason}}</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮区 -->
+      <view class="card-actions">
+        <view class="card-date">{{item.publishDateText}} 发布</view>
+        <!-- 修改重发按钮 -->
+        <button 
+          wx:if="{{item.canModify}}"
+          class="modify-btn"
+          data-id="{{item._id}}"
+          data-item="{{item}}"
+          bindtap="onModify"
+        >
+          <text class="modify-icon">✏️</text>
+          <text>修改重发</text>
+        </button>
+        <!-- 更多操作按钮 -->
+        <view
+          class="more-btn"
+          data-id="{{item._id}}"
+          data-status="{{item.status}}"
+          data-title="{{item.title}}"
+          catchtap="onMoreTap"
+        >
+          <text>···</text>
+        </view>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- 悬浮发布按钮 -->
+  <view class="fab" bindtap="onPublish">
+    <text class="fab-icon">+</text>
+  </view>
+
+</view>
+
+<!-- 操作菜单弹窗 -->
+<view wx:if="{{showActionMenu}}" class="mask" catchtap="onCloseActionMenu">
+  <view class="action-sheet" catchtap="stopProp">
+    <view class="action-sheet-title">{{activeHouseTitle}}</view>
+
+    <!-- 已上线：可下架 -->
+    <view wx:if="{{activeHouseStatus === 'approved'}}" class="action-item" bindtap="onOffShelf">
+      <text class="action-icon">📴</text>
+      <text>下架房源</text>
+    </view>
+
+    <!-- 已下架 / 已拒绝：可重新上架 -->
+    <view wx:if="{{activeHouseStatus === 'deleted' || activeHouseStatus === 'rejected'}}" class="action-item" bindtap="onRePublish">
+      <text class="action-icon">🔄</text>
+      <text>重新上架</text>
+    </view>
+
+    <!-- 审核中 / 已下架 / 已拒绝：可彻底删除 -->
+    <view wx:if="{{activeHouseStatus === 'pending' || activeHouseStatus === 'deleted' || activeHouseStatus === 'rejected'}}" class="action-item danger" bindtap="onDelete">
+      <text class="action-icon">🗑️</text>
+      <text>彻底删除</text>
+    </view>
+
+    <!-- 取消 -->
+    <view class="action-cancel" bindtap="onCloseActionMenu">取消</view>
+  </view>
+</view>

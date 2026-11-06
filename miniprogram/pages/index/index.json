@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "转租鸭",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {}
+}
