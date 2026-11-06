@@ -165,6 +165,26 @@ test('when subletting costs more than walking away, it says so instead of a nega
   const r2 = await c2.say('我要提前退租，月租3000，还剩2个月，押金9000');
   assert.match(r2.text, /能少亏/);
 });
+test('an open question does not swallow a clearly new request', async () => {
+  const c = await chat('seeker');
+  await c.say('帮我发布房源');
+  const r = await c.say('上海浦东7000以内的整租');
+  assert.equal(missionOf(r).intent, 'find_home');
+  assert.ok(r.cards.find((x) => x.type === 'houses'));
+});
+test('weekday phrases resolve to the right calendar day', () => {
+  const nlu = require('../miniprogram/cloudfunctions/agent/lib/nlu');
+  const realNow = Date.now;
+  const day = (iso) => new Date(new Date(iso).getTime() + 8 * 3600e3).toISOString().slice(0, 10);
+  try {
+    Date.now = () => new Date('2026-11-05T04:00:00Z').getTime(); // Thursday in Shanghai
+    assert.equal(day(nlu.parseWhen('下周三上午10点')), '2026-11-11');
+    assert.equal(day(nlu.parseWhen('周六下午3点')), '2026-11-07');
+    assert.equal(day(nlu.parseWhen('周三')), '2026-11-11');
+    assert.equal(day(nlu.parseWhen('下周日')), '2026-11-15');
+    assert.equal(day(nlu.parseWhen('明天下午3点')), '2026-11-06');
+  } finally { Date.now = realNow; }
+});
 test('savings follow-up fills in from the next message', async () => {
   const c = await chat('lister');
   await c.say('我要提前退租');

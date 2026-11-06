@@ -3,7 +3,7 @@
 module.exports = [
   // ---- the core story: leaving early, deposit at risk ----
   ['我租的房子要提前退租，房东不退押金怎么办', 'sublet_start'], ['下个月要离职回老家了，房子还有半年到期', 'sublet_start'], ['押金拿不回来了吗', 'sublet_start'], ['公司调动要去北京，这边的房子怎么处理', 'sublet_start'],
-  ['我想把房子转租出去', 'sublet_start'], ['怎么转租', 'sublet_start'], ['想找人接手我的房子', 'sublet_start'], ['房东说提前走押金不退', 'sublet_start'], ['我要退租', 'sublet_start'],
+  ['我想把房子转租出去', 'sublet_start'], ['怎么转租', 'sublet_start'], ['想找人接手我的房子', 'sublet_start'], ['房东说提前走押金不退', 'sublet_start'], ['我要退租', 'sublet_start'], ['我下个月搬去杭州，这边的房子怎么处理比较好', 'sublet_start'], ['现在的房子怎么处理', 'sublet_start'],
   ['帮我算算转租能省多少钱', 'estimate_savings'], ['月租5000还剩8个月，直接走亏多少', 'estimate_savings'], ['转租划算吗', 'estimate_savings'],
   ['我的房子定多少钱合适', 'price_advice'], ['上海浦东两室挂多少合适', 'price_advice'], ['租金多少钱合适', 'price_advice'],
   // ---- lister ----
@@ -21,7 +21,7 @@ module.exports = [
   ['能养猫的房子有吗', 'find_home'], ['推荐几套', 'find_home'], ['南山科技园一室', 'find_home'], ['北京朝阳，预算6000', 'find_home'], ['至少能住半年的房源', 'find_home'],
   ['还有吗', 'more_results'], ['再来几个', 'more_results'], ['下一页', 'more_results'],
   ['看看第二套的详情', 'house_detail'], ['第三套离地铁远吗', 'house_detail'], ['介绍一下这套', 'house_detail'],
-  ['帮我比较一下', 'compare_houses'], ['第一和第三套哪个好', 'compare_houses'], ['这几套对比一下', 'compare_houses'],
+  ['帮我比较一下', 'compare_houses'], ['哪套比较好', 'compare_houses'], ['第一和第三套哪个好', 'compare_houses'], ['这几套对比一下', 'compare_houses'],
   ['这套靠谱吗', 'check_risk'], ['第二套有风险吗', 'check_risk'], ['这个房源是真的吗', 'check_risk'],
   ['收藏第一套', 'add_favorite'], ['帮我收藏', 'add_favorite'], ['取消收藏', 'remove_favorite'], ['我的收藏', 'list_favorites'],
   ['我想租这套', 'express_interest'], ['第二套我想租', 'express_interest'], ['就这套了', 'express_interest'], ['我的意向', 'list_interests'],

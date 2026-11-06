@@ -38,7 +38,7 @@
               <view wx:for="{{c.items}}" wx:for-item="h" wx:key="_id" wx:for-index="hi" class="house" data-id="{{h._id}}" bindtap="onHouseTap">
                 <image wx:if="{{h.image}}" class="house-img" src="{{h.image}}" mode="aspectFill" />
                 <view class="house-body">
-                  <text class="house-title">{{hi + 1}}. {{h.title}}</text>
+                  <text class="house-title">{{hi - 0 + 1}}. {{h.title}}</text>
                   <text class="house-meta">{{h.city}}{{h.district}} · {{h.room}}</text>
                   <text wx:if="{{h.subway}}" class="house-meta">{{h.subway}}</text>
                   <view class="house-foot">

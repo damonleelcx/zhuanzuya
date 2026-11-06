@@ -7,7 +7,15 @@ const { SKILLS, INTENTS } = require('./skills');
 const { missing } = require('./tools');
 
 const GUARDS = { injection: 'guard_injection', bulk_pii: 'guard_bulk_pii', illegal: 'guard_illegal', flirt: 'guard_flirt' };
-const WEAK = new Set(['unknown', 'find_home', 'greet', 'estimate_savings', 'price_advice', 'faq_platform']);
+// Which extracted slots count as an answer to each open question.
+const ANSWERS = {
+  city: ['city', 'district'], room: ['bedrooms', 'roomType', 'rentType'], monthlyRent: ['monthlyRent', 'maxPrice'], lease: ['remainingMonths', 'expiryDate'],
+  rent_and_months: ['monthlyRent', 'remainingMonths', 'deposit'], remainingMonths: ['remainingMonths'], when: ['when'], houseId: ['ordinal', 'houseRef', 'thisHouse'],
+};
+const answersPending = (pending, slots) => (ANSWERS[pending.awaiting] || []).some((k) => slots[k] !== undefined);
+// A message that carries its own clear request (a budget, an explicit search) starts that request instead.
+const SIGNALS = { find_home: (s, t) => s.maxPrice !== undefined || s.minPrice !== undefined || /找|有没有|推荐|租个|房源/.test(t) };
+const startsSomethingElse = (intent, pending, slots, text) => intent !== pending.intent && !!SIGNALS[intent] && SIGNALS[intent](slots, text);
 const SLOT_SCHEMA = { type: 'object', properties: { intent: { type: 'string', enum: Object.keys(INTENTS).filter((k) => INTENTS[k].domain !== 'safety') }, confidence: { type: 'number' }, city: { type: 'string' }, district: { type: 'string' }, maxPrice: { type: 'number' }, minPrice: { type: 'number' }, rentType: { type: 'string', enum: ['whole', 'sub'] }, keyword: { type: 'string' }, monthlyRent: { type: 'number' }, remainingMonths: { type: 'number' } }, required: ['intent', 'confidence'], additionalProperties: false };
 
 function fillAwaiting(awaiting, text, slots) {
@@ -111,7 +119,7 @@ async function plan({ db, _, rt, mission, record }) {
   if (mission.input.contactSaved && !state.pending) { intent = 'save_contact'; source = 'rules'; }
 
   // Continue an open question unless the user has clearly moved on.
-  if (state.pending && source !== 'policy' && (WEAK.has(intent) || mission.input.contactSaved || attachments.length)) {
+  if (state.pending && source !== 'policy' && (intent === 'unknown' || mission.input.contactSaved || attachments.length || (answersPending(state.pending, extracted) && !startsSomethingElse(intent, state.pending, extracted, text)))) {
     slots = { ...state.pending.slots, ...fillAwaiting(state.pending.awaiting, text, slots), queryText: text };
     if (attachments.length && state.pending.slots?.images) slots.images = [...state.pending.slots.images, ...attachments];
     intent = state.pending.intent;
