@@ -28,7 +28,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
   let mp;
   for (let i = 0; i < 4 && !mp; i++) {
     try {
-      const m = await automator.launch({ cliPath: CLI, projectPath: ROOT, trustProject: true, timeout: 90000 });
+      const m = i === 0 ? await automator.connect({ wsEndpoint: 'ws://localhost:9420' }).catch(() => automator.launch({ cliPath: CLI, projectPath: ROOT, trustProject: true, timeout: 90000 })) : await automator.launch({ cliPath: CLI, projectPath: ROOT, trustProject: true, timeout: 90000 });
       await sleep(5000);
       await m.systemInfo();
       mp = m;

@@ -15,14 +15,19 @@ exports.main = async (event, context) => {
     const {
       outTradeNo,      // 商户订单号
       transactionId,   // 微信支付交易号
-      tradeState,      // 交易状态: SUCCESS/REFUND/NOTPAY/CLOSED/REVOKED/USERPAYING/PAYERROR
+      returnCode,      // 通信标识 SUCCESS/FAIL
+      resultCode,      // 业务结果 SUCCESS/FAIL
+      tradeState,      // 仅查单接口返回；兼容旧格式
       attach,          // 附加数据（创建订单时传入的 JSON）
       totalFee,        // 订单金额（分）
     } = event;
 
-    // 只有 SUCCESS 状态才处理
-    if (tradeState !== 'SUCCESS') {
-      console.log('[payCallback] 非 SUCCESS 状态，忽略:', tradeState);
+    // 云开发支付回调用 returnCode + resultCode 表示结果（不含 tradeState）
+    const paid = returnCode !== undefined || resultCode !== undefined
+      ? returnCode === 'SUCCESS' && resultCode === 'SUCCESS'
+      : tradeState === 'SUCCESS';
+    if (!paid) {
+      console.log('[payCallback] 非 SUCCESS 状态，忽略:', returnCode, resultCode, tradeState);
       return { errcode: 0, errmsg: 'OK' };
     }
 
@@ -35,8 +40,18 @@ exports.main = async (event, context) => {
     }
 
     const dbOrderId = attachData.dbOrderId;
+    let attachOrder = null;
+    if (dbOrderId) {
+      try {
+        attachOrder = (await db.collection('payments').doc(dbOrderId).get()).data || null;
+      } catch (e) {
+        attachOrder = null;
+      }
+      // attach 不可单独信任：订单号必须一致
+      if (attachOrder && outTradeNo && attachOrder.orderId !== outTradeNo) attachOrder = null;
+    }
 
-    if (!dbOrderId) {
+    if (!attachOrder) {
       // 如果 attach 里没有，用 outTradeNo 查库
       const findRes = await db.collection('payments')
         .where({ orderId: outTradeNo })
@@ -54,7 +69,7 @@ exports.main = async (event, context) => {
         return { errcode: 0, errmsg: 'OK' };
       }
 
-      if (order.priceFen && totalFee && order.priceFen !== totalFee) {
+      if (order.priceFen && totalFee && order.priceFen !== Number(totalFee)) {
         console.error('[payCallback] 金额不匹配:', order.priceFen, 'vs', totalFee);
         return { errcode: 0, errmsg: 'OK' };
       }
@@ -62,13 +77,7 @@ exports.main = async (event, context) => {
       await confirmOrder(order._id, transactionId, order.openid, order.unlocks || 1);
     } else {
       // 用 attach 里的 dbOrderId 直接处理
-      const orderRes = await db.collection('payments').doc(dbOrderId).get();
-      if (!orderRes.data) {
-        console.error('[payCallback] 订单不存在:', dbOrderId);
-        return { errcode: 0, errmsg: 'OK' };
-      }
-
-      const order = orderRes.data;
+      const order = attachOrder;
 
       // 幂等检查
       if (order.status === 'paid' || order.status === 'completed') {
@@ -77,7 +86,7 @@ exports.main = async (event, context) => {
       }
 
       // 金额校验
-      if (order.priceFen && totalFee && order.priceFen !== totalFee) {
+      if (order.priceFen && totalFee && order.priceFen !== Number(totalFee)) {
         console.error('[payCallback] 金额不匹配:', order.priceFen, 'vs', totalFee);
         return { errcode: 0, errmsg: 'OK' };
       }

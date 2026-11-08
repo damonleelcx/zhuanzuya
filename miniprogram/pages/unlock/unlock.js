@@ -172,6 +172,9 @@ Page({
       // 步骤4：成功
       this.setData({ purchasing: false });
       wx.showToast({ title: '购买成功', icon: 'success', duration: 2000 });
+      await this.loadUnlockBalance();
+      const app = getApp();
+      if (app && app.globalData) app.globalData.unlockBalance = this.data.unlockBalance;
 
       // 如果从详情页跳过来，直接返回
       if (this.data.houseId) {
