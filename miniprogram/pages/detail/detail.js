@@ -1,5 +1,6 @@
 ﻿// pages/detail/detail.js - 房源详情页
 const { callCloudFunction, resolveCloudImages, getErrorMessage, waitForOrderPaid } = require('../../utils/request-cloud');
+const { withInviter, timelineQuery } = require('../../utils/share');
 const { checkLogin, requireLogin } = require('../../utils/auth');
 const { formatPrice, formatRemainingLease, formatRemainingDays, formatExpiryDate, formatPublishDate, formatRoomType, formatHouseType } = require('../../utils/format');
 const config = require('../../config');
@@ -889,7 +890,7 @@ Page({
       : '转租鸭 - 发现好房源';
     return {
       title,
-      path: `/pages/detail/detail?id=${this.data.houseId}&from=share`,
+      path: withInviter(`/pages/detail/detail?id=${this.data.houseId}&from=share`),
       imageUrl: house && house.images && house.images[0] ? house.images[0] : '',
     };
   },
@@ -902,7 +903,7 @@ Page({
       : '转租鸭 - 发现好房源';
     return {
       title,
-      query: `id=${this.data.houseId}&from=timeline`,
+      query: timelineQuery(`id=${this.data.houseId}&from=timeline`),
       imageUrl: house && house.images && house.images[0] ? house.images[0] : '',
     };
   },

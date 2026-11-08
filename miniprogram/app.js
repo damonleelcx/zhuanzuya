@@ -1,5 +1,6 @@
 // app.js - 转租鸭小程序（微信云开发版本）
 const config = require('./config');
+const { captureInviter } = require('./utils/share');
 
 App({
   globalData: {
@@ -18,7 +19,9 @@ App({
   loginReady: Promise.resolve(),
   _loginResolve: null,
 
-  onLaunch() {
+  onLaunch(options) {
+    // 记下打开链接里分享人的邀请码（新用户注册时用）
+    captureInviter(options);
     // 获取系统信息（用于支付平台判断）- 使用新的API
     wx.getDeviceInfo({
       success: (res) => {
@@ -73,7 +76,8 @@ App({
     }
   },
 
-  onShow() {
+  onShow(options) {
+    captureInviter(options);
     // 小程序切到前台时，如果已登录则刷新解锁余额
     if (this.globalData.isLogin) {
       this.refreshUnlockBalance();
@@ -96,6 +100,7 @@ App({
         // 从缓存恢复登录态
         this.globalData.openid = auth.openid;
         this.globalData.userInfo = auth.userInfo;
+        this.globalData.inviteCode = auth.inviteCode || '';
         this.globalData.isLogin = true;
         
         // 异步刷新余额，失败不影响后续流程

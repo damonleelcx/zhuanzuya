@@ -5,12 +5,13 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const growth = require('./growth')(db);
 
 exports.main = async (event, context) => {
   try {
     const wxContext = cloud.getWXContext();
     const { OPENID, APPID, UNIONID } = wxContext;
-    const { userInfo, customAvatarUrl, customNickName, action } = event;
+    const { userInfo, customAvatarUrl, customNickName, action, inviteCode } = event;
 
     // 如果是更新资料操作
     if (action === 'updateProfile') {
@@ -70,6 +71,14 @@ exports.main = async (event, context) => {
 
       const insertRes = await usersColl.add({ data: newUser });
       userRecord = { data: [{ _id: insertRes._id, ...newUser }] };
+      // A new account that arrived through someone's share link: both get points. Never fatal.
+      if (inviteCode) {
+        try {
+          await growth.applyInvite(OPENID, inviteCode, now);
+        } catch (inviteErr) {
+          console.warn('邀请奖励失败:', inviteErr.message);
+        }
+      }
     } else {
       // 老用户
       const updateData = {
@@ -114,6 +123,12 @@ exports.main = async (event, context) => {
 
     // 3. 返回用户信息（注意脱敏，不返回 openid）
     const user = userRecord.data[0];
+    let ownInviteCode = '';
+    try {
+      ownInviteCode = await growth.ensureInviteCode(user);
+    } catch (codeErr) {
+      console.warn('邀请码生成失败:', codeErr.message);
+    }
     const safeUser = {
       _id: user._id,
       nickName: user.nickName,
@@ -129,6 +144,7 @@ exports.main = async (event, context) => {
       houseCount: user.houseCount,
       favoriteCount: user.favoriteCount,
       viewCount: user.viewCount,
+      inviteCode: ownInviteCode,
       createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt,
     };

@@ -2,6 +2,7 @@
 const { checkLogin, requireLogin, logout, updateProfile } = require('../../utils/auth');
 const { callCloudFunction } = require('../../utils/request-cloud');
 const config = require('../../config');
+const { withInviter, timelineQuery } = require('../../utils/share');
 
 Page({
   data: {
@@ -36,6 +37,9 @@ Page({
     contactInfoSaved: false,
     contactInfoPreview: '',
     isAdmin: false, // 是否为管理员（控制管理员入口可见性）
+    growth: null, // 积分：签到 / 邀请 / 兑换
+    checkingIn: false,
+    redeeming: false,
   },
 
   onShow() {
@@ -54,6 +58,7 @@ Page({
       this.loadStats();
       this.loadUnlockBalance();
       this.loadContactInfo();
+      this.loadGrowth();
     } else {
       // 未登录时隐藏管理员入口
       this.setData({ isAdmin: false });
@@ -106,6 +111,69 @@ Page({
       console.error('加载统计数据失败:', e);
       // 静默失败，使用默认值
     }
+  },
+
+  // 积分状态。邀请码也从这里来，分享路径要用它，所以收费关闭时也加载。
+  async loadGrowth() {
+    try {
+      const result = await callCloudFunction('user', { action: 'growthStatus' }, { toast: false });
+      if (result.code === 0 && result.data) {
+        this.setData({ growth: result.data });
+        const app = getApp();
+        if (app.globalData && result.data.inviteCode) app.globalData.inviteCode = result.data.inviteCode;
+      }
+    } catch (e) { /* 静默：积分卡片不显示即可 */ }
+  },
+
+  async onCheckinTap() {
+    if (this.data.checkingIn || !this.data.growth || this.data.growth.checkedInToday) return;
+    this.setData({ checkingIn: true });
+    try {
+      const result = await callCloudFunction('user', { action: 'checkin' }, { toast: false });
+      wx.showToast({ title: result.code === 0 ? `签到成功 +${result.data.earned}` : result.message, icon: result.code === 0 ? 'success' : 'none' });
+    } catch (e) {
+      wx.showToast({ title: '签到失败，请重试', icon: 'none' });
+    } finally {
+      this.setData({ checkingIn: false });
+      this.loadGrowth();
+    }
+  },
+
+  async onRedeemTap() {
+    const g = this.data.growth;
+    if (!g || this.data.redeeming) return;
+    if (g.points < g.pointsPerUnlock) {
+      wx.showToast({ title: `需要 ${g.pointsPerUnlock} 积分才能兑换`, icon: 'none' });
+      return;
+    }
+    const { confirm } = await new Promise((resolve) => wx.showModal({
+      title: '兑换解锁次数',
+      content: `用 ${g.pointsPerUnlock} 积分兑换 1 次解锁？`,
+      success: resolve,
+      fail: () => resolve({ confirm: false }),
+    }));
+    if (!confirm) return;
+    this.setData({ redeeming: true });
+    try {
+      const result = await callCloudFunction('user', { action: 'redeemPoints' }, { toast: false });
+      // success toasts show at most 7 characters
+      wx.showToast({ title: result.code === 0 ? '已兑换1次解锁' : result.message, icon: result.code === 0 ? 'success' : 'none' });
+    } catch (e) {
+      wx.showToast({ title: '兑换失败，请重试', icon: 'none' });
+    } finally {
+      this.setData({ redeeming: false });
+      this.loadGrowth();
+      this.loadUnlockBalance();
+    }
+  },
+
+  // 分享给好友 / 朋友圈（含「邀请好友」按钮）。分享文案不提任何奖励（微信禁止诱导分享）。
+  onShareAppMessage() {
+    return { title: '转租鸭：提前退租不白亏，转租房源一站找', path: withInviter('/pages/index/index') };
+  },
+
+  onShareTimeline() {
+    return { title: '转租鸭：提前退租不白亏，转租房源一站找', query: timelineQuery() };
   },
 
   // 加载解锁余额（实时从云函数获取）

@@ -106,6 +106,23 @@
     </view>
   </view>
 
+  <!-- ===== 积分：签到 / 邀请 / 兑换（收费开启后显示；积分只能兑换解锁次数） ===== -->
+  <view wx:if="{{paymentEnabled && isLogin && growth}}" class="growth-card">
+    <view class="growth-top">
+      <view class="growth-balance">
+        <text class="growth-points">{{growth.points}}</text>
+        <text class="growth-unit">积分</text>
+      </view>
+      <button class="checkin-btn {{growth.checkedInToday ? 'done' : ''}}" bindtap="onCheckinTap" disabled="{{growth.checkedInToday || checkingIn}}">{{growth.checkedInToday ? '今日已签到' : '签到 +' + growth.checkinPoints}}</button>
+    </view>
+    <text class="growth-sub">连续签到 {{growth.streak}} 天 · 每连续 {{growth.streakDays}} 天额外 +{{growth.streakBonus}}</text>
+    <view class="growth-actions">
+      <button class="growth-action" open-type="share">邀请好友</button>
+      <button class="growth-action primary" bindtap="onRedeemTap" disabled="{{redeeming}}">{{growth.pointsPerUnlock}} 积分换 1 次解锁</button>
+    </view>
+    <text class="growth-note">新朋友通过你的邀请首次注册：你 +{{growth.inviterPoints}}，好友 +{{growth.inviteePoints}}。已邀请 {{growth.invitedCount}} 位。</text>
+  </view>
+
   <!-- ===== 功能菜单列表 ===== -->
   <view class="menu-list">
     <!-- 联系客服 -->

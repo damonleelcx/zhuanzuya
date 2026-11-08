@@ -5,6 +5,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const growth = require('./growth')(db);
 
 // doc().get() throws on a missing id instead of returning empty data
 const docOrNull = (e) => {
@@ -19,6 +20,17 @@ exports.main = async (event, context) => {
 
   try {
     switch (action) {
+
+      // ==================== 积分：签到 / 邀请 / 兑换 ====================
+      case 'growthStatus': {
+        const data = await growth.status(OPENID);
+        if (!data) return { code: 404, message: '用户不存在' };
+        return { code: 0, message: '获取成功', data };
+      }
+      case 'checkin':
+        return await growth.checkin(OPENID);
+      case 'redeemPoints':
+        return await growth.redeem(OPENID);
 
       case 'getBalance': {
         // 获取用户余额（解锁余额）

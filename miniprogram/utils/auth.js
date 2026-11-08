@@ -1,5 +1,6 @@
 // utils/auth.js - 微信登录（云开发版本 + 头像昵称填写能力）
 const { callCloudFunction } = require('./request-cloud');
+const { pendingInviter, clearInviter } = require('./share');
 
 /**
  * 微信登录（头像昵称填写能力版本）
@@ -35,7 +36,10 @@ const loginWithAvatar = async (params = {}) => {
       },
       customAvatarUrl: cloudAvatarUrl,
       customNickName: nickName || '',
+      inviteCode: pendingInviter(),
     }, { toast: false });
+    clearInviter();
+    const inviteCode = result.data?.userRecord?.inviteCode || '';
 
     // 3. 构建用户信息对象
     const userInfo = {
@@ -48,6 +52,7 @@ const loginWithAvatar = async (params = {}) => {
     const app = getApp();
     if (app) {
       app.globalData.openid = result.data?.openid;
+      app.globalData.inviteCode = inviteCode;
       app.globalData.userInfo = userInfo;
       app.globalData.isLogin = true;
     }
@@ -56,6 +61,7 @@ const loginWithAvatar = async (params = {}) => {
     wx.setStorageSync('wx_auth', {
       openid: result.data?.openid,
       userInfo,
+      inviteCode,
       loginTime: Date.now(),
     });
 
@@ -74,7 +80,9 @@ const loginWithAvatar = async (params = {}) => {
 const silentLogin = async () => {
   try {
     // 调用云函数获取 openid，不传任何 userInfo
-    const result = await callCloudFunction('login', {}, { toast: false });
+    const result = await callCloudFunction('login', { inviteCode: pendingInviter() }, { toast: false });
+    clearInviter();
+    const inviteCode = result.data?.userRecord?.inviteCode || '';
 
     // 从云函数返回的用户记录中获取资料
     const userRecord = result.data?.userRecord || {};
@@ -88,6 +96,7 @@ const silentLogin = async () => {
     const app = getApp();
     if (app) {
       app.globalData.openid = result.data?.openid;
+      app.globalData.inviteCode = inviteCode;
       app.globalData.userInfo = userInfo;
       app.globalData.isLogin = true;
     }
@@ -96,6 +105,7 @@ const silentLogin = async () => {
     wx.setStorageSync('wx_auth', {
       openid: result.data?.openid,
       userInfo,
+      inviteCode,
       loginTime: Date.now(),
     });
 
@@ -136,6 +146,7 @@ const updateProfile = async (avatarUrl, nickName) => {
       wx.setStorageSync('wx_auth', {
         openid: app?.globalData?.openid,
         userInfo,
+        inviteCode: app?.globalData?.inviteCode || '',
         loginTime: Date.now(),
       });
 

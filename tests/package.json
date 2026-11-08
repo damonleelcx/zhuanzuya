@@ -3,7 +3,7 @@
   "private": true,
   "description": "Runs the real cloud function code against an in-memory database. No WeChat account or network needed.",
   "scripts": {
-    "test": "node --test --test-concurrency=1 backend.test.js agent.test.js recovery.test.js static.test.js forge.test.js wechat.test.js",
+    "test": "node --test --test-concurrency=1 backend.test.js agent.test.js recovery.test.js static.test.js forge.test.js wechat.test.js growth.test.js",
     "eval": "node evals/run.js",
     "catalog": "node gen-catalog.js",
     "ui": "node ui/run.js",
