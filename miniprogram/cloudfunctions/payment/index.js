@@ -19,8 +19,8 @@ const PAYMENT_MODE = process.env.PAYMENT_MODE || 'real';
 // 商户号（子商户号）— 在云开发控制台 → 设置 → 微信支付配置 中获取
 const SUB_MCH_ID = process.env.SUB_MCH_ID || '';
 
-// 云环境 ID（用于支付回调）
-const ENV_ID = process.env.CLOUD_ENV_ID || cloud.DYNAMIC_CURRENT_ENV;
+// 云环境 ID（用于支付回调）。必须是字符串：cloud.DYNAMIC_CURRENT_ENV 是 Symbol，不能传给 unifiedOrder
+const getEnvId = () => process.env.CLOUD_ENV_ID || cloud.getWXContext().ENV || '';
 
 // 解锁卡套餐配置
 const UNLOCK_PACKAGES = {
@@ -79,18 +79,26 @@ const createUnifiedOrder = async (params) => {
     spbillCreateIp: '127.0.0.1',
     subMchId: SUB_MCH_ID,
     totalFee,
-    envId: ENV_ID,
+    envId: getEnvId(),
     functionName: 'payCallback',
     nonceStr: generateNonceStr(),
     tradeType: 'JSAPI',
     attach: attach || '',
   });
 
-  if (!unifiedOrderRes || !unifiedOrderRes.paymentParams) {
+  if (unifiedOrderRes && (unifiedOrderRes.returnCode !== undefined || unifiedOrderRes.resultCode !== undefined)
+    && (unifiedOrderRes.returnCode !== 'SUCCESS' || unifiedOrderRes.resultCode !== 'SUCCESS')) {
+    const reason = unifiedOrderRes.errCodeDes || unifiedOrderRes.returnMsg || unifiedOrderRes.errCode || 'unknown';
+    throw new Error(`统一下单失败：${reason}`);
+  }
+
+  // The SDK returns the wx.requestPayment arguments under `payment`.
+  const payment = unifiedOrderRes && (unifiedOrderRes.payment || unifiedOrderRes.paymentParams);
+  if (!payment || !payment.package || !payment.paySign) {
     throw new Error('统一下单失败：未返回支付参数');
   }
 
-  return unifiedOrderRes.paymentParams;
+  return payment;
 };
 
 /**
@@ -175,7 +183,7 @@ exports.main = async (event, context) => {
               body: `转租鸭 - ${packageInfo.name}`,
               outTradeNo: orderId,
               totalFee: yuanToFen(packageInfo.price),
-              attach: JSON.stringify({ dbOrderId: orderRes._id, packageId, openid: OPENID }),
+              attach: JSON.stringify({ dbOrderId: orderRes._id }), // WeChat caps attach at 127 bytes
             });
           }
         } catch (payErr) {
@@ -256,7 +264,7 @@ exports.main = async (event, context) => {
               body: '转租鸭 - 单次解锁房源联系方式',
               outTradeNo: orderId,
               totalFee: SINGLE_UNLOCK_PRICE_FEN,
-              attach: JSON.stringify({ dbOrderId: orderRes._id, packageId: 'single', houseId, openid: OPENID }),
+              attach: JSON.stringify({ dbOrderId: orderRes._id }), // WeChat caps attach at 127 bytes
             });
           }
         } catch (payErr) {
@@ -358,9 +366,12 @@ exports.main = async (event, context) => {
             const queryRes = await cloud.cloudPay.queryOrder({
               outTradeNo: order.orderId,
               subMchId: SUB_MCH_ID,
+              nonceStr: generateNonceStr(),
             });
 
-            if (queryRes && queryRes.tradeState === 'SUCCESS') {
+            if (queryRes && queryRes.tradeState === 'SUCCESS' && order.priceFen && queryRes.totalFee && Number(queryRes.totalFee) !== order.priceFen) {
+              console.error('[queryOrder] 金额不匹配:', order.priceFen, 'vs', queryRes.totalFee);
+            } else if (queryRes && queryRes.tradeState === 'SUCCESS') {
               // 支付成功但回调未处理，主动确认
               const txId = queryRes.transactionId || '';
               await confirmOrderInternal(dbOrderId, txId, OPENID);
@@ -534,6 +545,7 @@ exports.main = async (event, context) => {
           try {
             await cloud.cloudPay.refund({
               subMchId: SUB_MCH_ID,
+              nonceStr: generateNonceStr(),
               transactionId: order.transactionId,
               outTradeNo: order.orderId,
               outRefundNo: `refund_${Date.now()}`,

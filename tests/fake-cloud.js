@@ -146,4 +146,4 @@ const fake = {
 const resolve = Module._resolveFilename;
 const FAKE_PATH = path.join(__dirname, 'fake-cloud.js');
 Module._resolveFilename = function (req, ...rest) { return req === 'wx-server-sdk' ? FAKE_PATH : resolve.call(this, req, ...rest); };
-module.exports = Object.assign(fake, { __store: store, as: (openid) => { wx = { OPENID: openid || '' }; } });
+module.exports = Object.assign(fake, { __store: store, as: (openid) => { wx = { OPENID: openid || '', APPID: 'wx13aa818411470489', ENV: 'cloud1-test' }; } });

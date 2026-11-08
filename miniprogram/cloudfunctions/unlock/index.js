@@ -14,7 +14,7 @@ const docOrNull = (e) => {
 
 // ⚠️ 免费解锁开关：审核期间小程序以免费形态上线，解锁不消耗次数、不触发付费
 // 接入真实微信支付后，将此值改为 false 即恢复扣次逻辑
-const FREE_UNLOCK = true;
+const FREE_UNLOCK = process.env.FREE_UNLOCK !== 'false';
 
 // Spends one credit atomically: the condition is part of the update, so concurrent calls cannot overdraw.
 const spendCredit = async (openid, now) => {
