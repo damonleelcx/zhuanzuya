@@ -308,6 +308,9 @@ exports.main = async (event, context) => {
       { name: 'agent_escalations', description: '人工升级' },
       { name: 'agent_llm_calls', description: '模型调用记录' },
       { name: 'agent_eval_candidates', description: '失败案例，用于补充评测' },
+      { name: 'invites', description: '邀请记录（每个新用户最多一条）' },
+      { name: 'checkins', description: '每日签到' },
+      { name: 'points_log', description: '积分流水' },
     ];
 
     const results = [];

@@ -1,5 +1,6 @@
 // pages/index/index.js - 主页（找房源列表）- 云开发版本
 const { getHouseList, checkLogin, requireLogin, resolveCloudImages } = require('../../utils/request-cloud');
+const { withInviter, timelineQuery } = require('../../utils/share');
 const { formatPrice, formatRemainingLease, formatRemainingDays, formatExpiryDate, formatPublishDate, formatRoomType, formatHouseType, getRoomTypeTag } = require('../../utils/format');
 const app = getApp();
 
@@ -1061,5 +1062,20 @@ Page({
       return;
     }
     wx.navigateTo({ url: '/pages/publish/publish' });
+  },
+
+  // 分享给好友 / 分享到朋友圈。标题不提任何奖励（微信禁止诱导分享）。
+  onShareAppMessage() {
+    return {
+      title: '转租鸭：提前退租不白亏，转租房源一站找',
+      path: withInviter('/pages/index/index'),
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: '转租鸭：提前退租不白亏，转租房源一站找',
+      query: timelineQuery(),
+    };
   },
 });
