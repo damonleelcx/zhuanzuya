@@ -1,0 +1,47 @@
+# 转租鸭 landing page at https://zhuanzuya.zhiyuwujie.top.
+# HTTPS is done by the node's shared Caddy (ai-social-network deploy/cn/50-caddy.yaml),
+# which proxies that host to the Service below.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zhuanzuya
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site
+  namespace: zhuanzuya
+  labels: { app.kubernetes.io/name: zhuanzuya-site }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app.kubernetes.io/name: zhuanzuya-site } }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: zhuanzuya-site }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: site
+          image: SITE_IMAGE
+          imagePullPolicy: Never # imported straight into the node's containerd
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 5m, memory: 16Mi }
+            limits: { memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site
+  namespace: zhuanzuya
+spec:
+  selector: { app.kubernetes.io/name: zhuanzuya-site }
+  ports: [{ name: http, port: 80, targetPort: http }]
