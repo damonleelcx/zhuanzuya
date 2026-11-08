@@ -205,11 +205,11 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5);
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
 .split + .split { margin-top: 120px; }
 .split.rev .media { order: 2; }
-.media { position: relative; display: flex; justify-content: center; gap: 22px; padding: 46px 0; }
+.media { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 22px; padding: 46px 0; }
 .media::before { content: ""; position: absolute; inset: 0 6%; border-radius: 40px; background: var(--grad, linear-gradient(160deg, var(--brand-soft), var(--duck-soft))); z-index: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .media::before { background: linear-gradient(160deg, #23214A, #2E2618) !important; } }
 :root[data-theme="dark"] .media::before { background: linear-gradient(160deg, #23214A, #2E2618) !important; }
-.media .phone { position: relative; width: 250px; z-index: 1; }
+.media .phone { position: relative; width: 250px; flex: none; z-index: 1; }
 .media .phone:nth-child(2) { margin-top: 60px; }
 .list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 18px; }
 .list li { display: grid; grid-template-columns: 32px 1fr; gap: 14px; }
