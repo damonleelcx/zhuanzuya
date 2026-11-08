@@ -105,3 +105,16 @@ test('growth actions need a logged-in user', async () => {
   assert.equal((await call('user', '', { action: 'growthStatus' })).code, 404);
   assert.equal((await call('user', '', { action: 'checkin' })).code, 404);
 });
+
+test('the growth collections are created on first use, so a fresh environment needs no init step', async () => {
+  const created = [];
+  const cloud = require('./fake-cloud');
+  const real = cloud.database;
+  const db = real();
+  const orig = db.createCollection;
+  db.createCollection = async (n) => { created.push(n); return orig(n); };
+  const g = require(path.join(FN, 'user', 'growth.js'))(db);
+  await g.checkin('alice');
+  await g.checkin('alice');
+  assert.deepEqual(created.sort(), ['checkins', 'invites', 'points_log']);
+});

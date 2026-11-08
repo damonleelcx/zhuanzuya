@@ -34,6 +34,14 @@ module.exports = (db) => {
   const _ = db.command;
   const users = () => db.collection('users');
 
+  // The three collections this module writes are created on first use (once per cold start), so a
+  // fresh environment needs no manual step. createCollection fails harmlessly when one already exists.
+  let ready = null;
+  const ensureCollections = () => {
+    if (!ready) ready = Promise.all(['invites', 'checkins', 'points_log'].map((n) => Promise.resolve().then(() => db.createCollection(n)).catch(() => null)));
+    return ready;
+  };
+
   const log = (openid, delta, reason, extra = {}) =>
     db.collection('points_log').add({ data: { openid, delta, reason, ...extra, createdAt: new Date() } }).catch(() => {});
 
@@ -53,6 +61,7 @@ module.exports = (db) => {
   // Called once, right after a NEW user record is created. Existing users never reach here.
   async function applyInvite(inviteeOpenid, code, now = new Date()) {
     if (typeof code !== 'string' || !CODE_RE.test(code)) return null;
+    await ensureCollections();
     const k = knobs();
     const found = await users().where({ inviteCode: code }).limit(1).get();
     const inviter = found.data[0];
@@ -107,6 +116,7 @@ module.exports = (db) => {
   }
 
   async function checkin(openid, now = new Date()) {
+    await ensureCollections();
     const res = await users().where({ openid }).limit(1).get();
     const user = res.data[0];
     if (!user) return { code: 404, message: '用户不存在' };
@@ -128,6 +138,7 @@ module.exports = (db) => {
   }
 
   async function redeem(openid) {
+    await ensureCollections();
     const cost = knobs().pointsPerUnlock;
     // The balance check is part of the update, so concurrent redeems cannot overdraw.
     const res = await users().where({ openid, points: _.gte(cost) }).update({ data: { points: _.inc(-cost), remainingUnlocks: _.inc(1) } });
