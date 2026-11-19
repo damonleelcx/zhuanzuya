@@ -1,9 +1,10 @@
-// Live check against Forge: one structured call, one tool call, then a full chat turn through the agent.
+// Live check against the configured model (Hunyuan if its key is found, else Forge): one structured call, one tool call, then a full chat turn through the agent.
 // Costs a few thousand tokens. Prints replies and token counts, never the key.
 //   node forge-smoke.js
 const path = require('path');
-const { loadForgeEnv } = require('./forge-env');
-if (!loadForgeEnv()) { console.error('FORGE_LLM_API_KEY not found'); process.exit(1); }
+const { loadForgeEnv, loadHunyuanEnv } = require('./forge-env');
+if (process.env.SMOKE_PROVIDER !== 'forge') loadHunyuanEnv();
+if (!process.env.HUNYUAN_API_KEY && !loadForgeEnv()) { console.error('no HUNYUAN_API_KEY or FORGE_LLM_API_KEY found'); process.exit(1); }
 const h = require('./helpers');
 const llm = require(path.join(__dirname, '..', 'miniprogram', 'cloudfunctions', 'agent', 'lib', 'llm'));
 

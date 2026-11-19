@@ -2,26 +2,32 @@
 // Callers treat a null result as "use the deterministic path", so a model outage never becomes a user-facing failure.
 //
 // Providers, chosen in this order:
-//   forge      FORGE_LLM_API_KEY: OpenAI-compatible chat completions on Alibaba Cloud Model Studio (Beijing). Default.
+//   hunyuan    HUNYUAN_API_KEY: Tencent Hunyuan (hy4) on TokenHub, OpenAI-compatible. Default for the China copy.
+//   forge      FORGE_LLM_API_KEY: OpenAI-compatible chat completions on Alibaba Cloud Model Studio (Beijing).
 //   anthropic  ANTHROPIC_API_KEY: Claude through the official SDK.
 //   rules      no key: no model calls at all.
-// Both providers return the same normalized shape, so the planner, composer and specialist don't care which one runs.
+// Every provider returns the same normalized shape, so the planner, composer and specialist don't care which one runs.
 const https = require('https');
 const http = require('http');
 
 const FORGE_BASE = () => (process.env.FORGE_LLM_BASE_URL || 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1').replace(/\/$/, '');
+const HUNYUAN_BASE = () => (process.env.HUNYUAN_BASE_URL || 'https://tokenhub.tencentmaas.com/v1').replace(/\/$/, '');
 let clientFactory = null; // anthropic test hook
-let forgeTransport = null; // forge test hook: (url, body, headers) => parsed JSON
+let forgeTransport = null; // OpenAI-compatible test hook (hunyuan and forge): (url, body, headers) => parsed JSON
 let cached = null;
 
 function provider() {
   if (process.env.LLM_PROVIDER === 'rules') return 'rules';
   if (clientFactory) return 'anthropic';
+  if (process.env.HUNYUAN_API_KEY) return 'hunyuan';
   if (forgeTransport || process.env.FORGE_LLM_API_KEY) return 'forge';
   if (process.env.ANTHROPIC_API_KEY) return 'anthropic';
   return 'rules';
 }
-const MODEL = () => process.env.LLM_MODEL || (provider() === 'forge' ? 'qwen3.7-plus' : 'claude-opus-5-5');
+const DEFAULT_MODEL = { hunyuan: 'hy4', forge: 'qwen3.7-plus' };
+const MODEL = () => process.env.LLM_MODEL || DEFAULT_MODEL[provider()] || 'claude-opus-5-5';
+// Both OpenAI-compatible providers share one request path.
+const isChatApi = () => provider() === 'hunyuan' || provider() === 'forge';
 const enabled = () => provider() !== 'rules';
 function setClientFactory(fn) { clientFactory = fn; cached = null; }
 function setForgeTransport(fn) { forgeTransport = fn; }
@@ -87,10 +93,16 @@ function fromChatResponse(j) {
   return { content, stop_reason: STOP[choice.finish_reason] || (content.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn'), usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } };
 }
 async function forgeCall({ system, messages, tools, json, maxTokens }) {
-  const body = { model: MODEL(), max_tokens: maxTokens, messages: toChatMessages(system, messages), enable_thinking: false };
+  const hunyuan = provider() === 'hunyuan';
+  const body = { model: MODEL(), max_tokens: maxTokens, messages: toChatMessages(system, messages) };
+  // No thinking: these are short rewrites and routing calls. hy4 ignores enable_thinking and only honours
+  // reasoning_effort, and with thinking on it spends most of max_tokens reasoning and can return no text.
+  if (hunyuan) body.reasoning_effort = 'none'; else body.enable_thinking = false;
   if (json) body.response_format = { type: 'json_object' };
   if (tools?.length) body.tools = tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }));
-  const j = await postJson(`${FORGE_BASE()}/chat/completions`, body, { Authorization: `Bearer ${process.env.FORGE_LLM_API_KEY}` });
+  const base = hunyuan ? HUNYUAN_BASE() : FORGE_BASE();
+  const key = hunyuan ? process.env.HUNYUAN_API_KEY : process.env.FORGE_LLM_API_KEY;
+  const j = await postJson(`${base}/chat/completions`, body, { Authorization: `Bearer ${key}` });
   return fromChatResponse(j);
 }
 
@@ -113,7 +125,7 @@ async function anthropicCall({ system, messages, tools, schema, effort, maxToken
 
 async function call(params, record) {
   const started = Date.now();
-  const res = provider() === 'forge' ? await forgeCall(params) : await anthropicCall(params);
+  const res = isChatApi() ? await forgeCall(params) : await anthropicCall(params);
   const u = res.usage || {};
   const [pi, po] = priceOf(MODEL());
   if (record) await record({ provider: provider(), model: MODEL(), inputTokens: u.input_tokens || 0, outputTokens: u.output_tokens || 0, cacheReadTokens: u.cache_read_input_tokens || 0, costUsd: ((u.input_tokens || 0) * pi + (u.output_tokens || 0) * po) / 1e6, latencyMs: Date.now() - started, stopReason: res.stop_reason });
@@ -137,7 +149,7 @@ function fitsSchema(obj, schema) {
 
 // Structured reply. Returns null on a refusal, a truncated answer, or anything that doesn't fit the schema.
 async function structured({ system, user, schema, effort = 'low', maxTokens = 1500 }, record) {
-  const isForge = provider() === 'forge';
+  const isForge = isChatApi();
   const sys = isForge ? `${system}\n\n只输出一个 JSON 对象，符合这个 JSON Schema，不要输出其他内容：\n${JSON.stringify(schema)}` : system;
   const res = await call({ system: sys, messages: [{ role: 'user', content: user }], schema: isForge ? undefined : schema, json: isForge, effort, maxTokens }, record);
   if (res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens') return null;
